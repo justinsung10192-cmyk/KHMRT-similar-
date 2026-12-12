@@ -341,18 +341,22 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 #speedChip{flex:1 1 0;min-width:0}
 #hudBtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #hudBtns .iconbtn{min-height:40px;padding:5px 3px;font-size:.8rem;white-space:nowrap}
-#announceBar{top:calc(78px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
+#announceBar{top:calc(64px + 4vh + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
   right:calc(22px + env(safe-area-inset-right,0px) + var(--hudR));
   transform:none;width:auto;max-width:none}
 #announce{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  overflow:hidden;border-radius:16px;line-height:1.4}
-#pids{display:flex;align-items:center;gap:8px;margin-top:5px}
+  overflow:hidden;border-radius:16px;line-height:1.4;width:fit-content;max-width:100%;margin:0 auto}
+#pids{display:flex;align-items:center;gap:8px;margin:5px auto 0;width:fit-content;max-width:100%}
 #pidsText{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
 #pidsDoor{flex:none;margin-left:0}
-#warnBox{left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
-  right:calc(22px + env(safe-area-inset-right,0px) + var(--hudR));
-  transform:none;top:calc(172px + env(safe-area-inset-top,0px));text-align:center}
-#warnBox span{display:inline-block;max-width:100%;white-space:normal;line-height:1.35}
+/* 警告條固定在操作列上方、儀表右側的空區：不壓目的地牌/上方HUD/儀表/操作列 */
+#warnBox{left:calc(356px + env(safe-area-inset-left,0px));
+  right:calc(12px + env(safe-area-inset-right,0px));
+  transform:none;top:auto;
+  bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;z-index:11}
+#warnBox span{display:inline-block;max-width:min(440px,100%);white-space:normal;line-height:1.35;
+  padding:8px 18px;font-size:clamp(.92rem,2.4vw,1.15rem)}
 #gauge{bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #deckSide{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #deckSide .deckbtn{min-height:46px;padding:5px 10px;font-size:.86rem;white-space:nowrap}
@@ -391,13 +395,16 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
   #hudNext{white-space:normal;line-height:1.35;font-size:.8rem}
   #hudBtns{grid-template-columns:1fr 1fr}
   #hudBtns .iconbtn{min-height:40px!important;padding:5px 4px!important;font-size:.8rem!important}
+  /* 直式：廣播排在目的地牌下方（牌面約 y228–254），不壓左上資訊框與牌面 */
   #announceBar{left:calc(8px + env(safe-area-inset-left,0px));
     right:calc(8px + env(safe-area-inset-right,0px));
-    top:calc(166px + env(safe-area-inset-top,0px));max-width:none}
+    top:calc(264px + env(safe-area-inset-top,0px));max-width:none}
   #pids{display:flex}
   #warnBox{left:calc(8px + env(safe-area-inset-left,0px));
     right:calc(8px + env(safe-area-inset-right,0px));
-    top:calc(262px + env(safe-area-inset-top,0px))}
+    bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* 直式儀表抬高到警告條上方，三層（儀表/警告/操作列）互不重疊 */
+  #gauge{bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #deck{flex-wrap:wrap}
   #deckSide{display:flex;flex-direction:row;width:100%}
   #setupPanel{max-height:min(78dvh,calc(100dvh - 100px - env(safe-area-inset-top,0px)))}
@@ -417,9 +424,10 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
     top:calc(58px + env(safe-area-inset-top,0px))}
   #announce{font-size:.85rem;padding:5px 12px;border-radius:14px}
   #pids{font-size:.78rem;padding:3px 10px}
-  #warnBox{left:calc(18px + env(safe-area-inset-left,0px) + var(--hudL));
-    right:calc(18px + env(safe-area-inset-right,0px) + var(--hudR));
-    top:calc(146px + env(safe-area-inset-top,0px))}
+  #warnBox{left:calc(270px + env(safe-area-inset-left,0px));
+    right:calc(8px + env(safe-area-inset-right,0px));
+    bottom:calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #warnBox span{padding:7px 16px;font-size:.98rem}
   #gauge{left:calc(8px + env(safe-area-inset-left,0px));right:auto;width:252px;
     bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #deck{flex-wrap:nowrap;gap:7px;padding:7px 8px;
@@ -1697,7 +1705,7 @@ function init3D(){
   sun.shadow.camera.far=220;
   scene.add(sun); scene.add(sun.target);
   var tunnelLights=[];
-  [-18].forEach(function(z){
+  [-18,30].forEach(function(z){
     var p=new THREE.PointLight(0xffe2b0,0.85,55,1.6); p.position.set(0,4.7,z);
     scene.add(p); tunnelLights.push(p);
   });
@@ -1811,15 +1819,15 @@ function init3D(){
   /* ---- 軌道（雙軌、枕木、第三軌） ---- */
   var trackGroup=new THREE.Group(); scene.add(trackGroup);
   var ballast=new THREE.Mesh(new THREE.PlaneGeometry(13.8,380),MAT.ballast);
-  ballast.rotation.x=-Math.PI/2; ballast.position.set(-1.6,-0.24,-160);
+  ballast.rotation.x=-Math.PI/2; ballast.position.set(-1.6,-0.24,-110);
   ballast.receiveShadow=true; trackGroup.add(ballast);
   [-0.75,0.75,-6.95,-5.45].forEach(function(x){
-    box(MAT.rail,0.075,0.16,380,x,0.02,-160,trackGroup);
-    box(MAT.darkSteel,0.16,0.05,380,x,-0.08,-160,trackGroup);
+    box(MAT.rail,0.075,0.16,380,x,0.02,-110,trackGroup);
+    box(MAT.darkSteel,0.16,0.05,380,x,-0.08,-110,trackGroup);
   });
   // 第三軌（供電軌，黃色護蓋）
-  box(MAT.thirdRail,0.22,0.13,380,1.62,0.10,-160,trackGroup);
-  box(MAT.thirdRail,0.22,0.13,380,-4.55,0.10,-160,trackGroup);
+  box(MAT.thirdRail,0.22,0.13,380,1.62,0.10,-110,trackGroup);
+  box(MAT.thirdRail,0.22,0.13,380,-4.55,0.10,-110,trackGroup);
   var SLEEPER_MAX=230, sleeperSpacing=1.6;
   var sleepers=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,0.11,0.42),MAT.sleeper,SLEEPER_MAX*2);
   sleepers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1829,7 +1837,7 @@ function init3D(){
     var off=((pos%sleeperSpacing)+sleeperSpacing)%sleeperSpacing;
     var idx=0;
     for(var i=0;i<count;i++){
-      var z=14-i*sleeperSpacing+off;
+      var z=74-i*sleeperSpacing+off; // 向車後延伸，月台視角車後也有枕木
       dummy.position.set(0,-0.16,z); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
       dummy.updateMatrix(); sleepers.setMatrixAt(idx++,dummy.matrix);
       dummy.position.set(-6.2,-0.16,z); dummy.updateMatrix(); sleepers.setMatrixAt(idx++,dummy.matrix);
@@ -1850,18 +1858,18 @@ function init3D(){
   var tunnelWallMatR=new THREE.MeshLambertMaterial({map:tunnelWallTexR,roughness:0.9});
   [-8.6,5.4].forEach(function(x){
     var wall=new THREE.Mesh(new THREE.PlaneGeometry(380,6.4),x<0?MAT.tunnelWall:tunnelWallMatR);
-    wall.position.set(x,2.7,-160); wall.rotation.y=x<0?Math.PI/2:-Math.PI/2;
+    wall.position.set(x,2.7,-110); wall.rotation.y=x<0?Math.PI/2:-Math.PI/2;
     tunnelGroup.add(wall);
   });
   var tunnelCeilMesh=new THREE.Mesh(new THREE.PlaneGeometry(15,380),MAT.tunnelCeil);
   var ceil=tunnelCeilMesh;
-  ceil.rotation.x=Math.PI/2; ceil.position.set(-1.6,5.9,-160); tunnelGroup.add(ceil);
+  ceil.rotation.x=Math.PI/2; ceil.position.set(-1.6,5.9,-110); tunnelGroup.add(ceil);
   // 電纜托盤與管線
   [-8.25,5.05].forEach(function(x){
-    box(MAT.darkSteel,0.34,0.07,380,x,4.35,-160,tunnelGroup);
-    cyl(MAT.steel,0.055,380,x,4.62,-160,tunnelGroup,"z");
-    cyl(std(0xb03a2e,0.6,0.3),0.045,380,x,4.78,-160,tunnelGroup,"z");
-    cyl(std(0x2e6db0,0.6,0.3),0.045,380,x,4.92,-160,tunnelGroup,"z");
+    box(MAT.darkSteel,0.34,0.07,380,x,4.35,-110,tunnelGroup);
+    cyl(MAT.steel,0.055,380,x,4.62,-110,tunnelGroup,"z");
+    cyl(std(0xb03a2e,0.6,0.3),0.045,380,x,4.78,-110,tunnelGroup,"z");
+    cyl(std(0x2e6db0,0.6,0.3),0.045,380,x,4.92,-110,tunnelGroup,"z");
   });
   // 隧道環框（柱+樑）與壁燈：instanced 回收
   var RING_N=22, ringSpacing=15;
@@ -1875,7 +1883,7 @@ function init3D(){
   function updateTunnel(pos){
     var off=((pos%ringSpacing)+ringSpacing)%ringSpacing;
     for(var i=0;i<RING_N;i++){
-      var z=10-i*ringSpacing+off;
+      var z=70-i*ringSpacing+off; // 環框向車後延伸，月台視角不見黑面
       var worldZ=pos-z;
       var nearStation=tunnelStationPos!==null&&Math.abs(worldZ-tunnelStationPos)<62;
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
@@ -1896,7 +1904,7 @@ function init3D(){
   var dustGeo=new THREE.BufferGeometry();
   var dustN=260, dustPos=new Float32Array(dustN*3);
   for(var di=0;di<dustN;di++){
-    dustPos[di*3]=-7+Math.random()*11; dustPos[di*3+1]=0.3+Math.random()*4.6; dustPos[di*3+2]=-Math.random()*150;
+    dustPos[di*3]=-7+Math.random()*11; dustPos[di*3+1]=0.3+Math.random()*4.6; dustPos[di*3+2]=60-Math.random()*210;
   }
   dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
   var softTex=canvasTex(64,64,function(g,w,h){
@@ -1929,10 +1937,10 @@ function init3D(){
   var deckGroup=new THREE.Group(); outdoorGroup.add(deckGroup);
   var deckTex=concreteTex.clone(); deckTex.needsUpdate=true;
   deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping; deckTex.repeat.set(2,56);
-  var deck=box(new THREE.MeshLambertMaterial({map:deckTex}),14.6,0.65,400,-1.6,-0.62,-160,deckGroup); deck.receiveShadow=true;
+  var deck=box(new THREE.MeshLambertMaterial({map:deckTex}),14.6,0.65,400,-1.6,-0.62,-110,deckGroup); deck.receiveShadow=true;
   [-8.75,5.55].forEach(function(x){
-    box(MAT.concrete,0.34,1.05,400,x,0.25,-160,deckGroup);
-    box(MAT.steel,0.1,0.1,400,x,0.86,-160,deckGroup);
+    box(MAT.concrete,0.34,1.05,400,x,0.25,-110,deckGroup);
+    box(MAT.steel,0.1,0.1,400,x,0.86,-110,deckGroup);
   });
   var PIER_N=14, pierSpacing=30;
   var piers=new THREE.InstancedMesh(new THREE.CylinderGeometry(1.05,1.3,9,14),MAT.concrete,PIER_N);
@@ -2090,9 +2098,13 @@ function init3D(){
   for(var li=0;li<4;li++){
     var lg=new THREE.Group();
     cyl(MAT.darkSteel,0.05,2.9,0,1.45,0,lg);
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.37,28),
-      new THREE.MeshBasicMaterial({map:limitSignTex,transparent:true,side:THREE.DoubleSide}));
-    disc.position.set(0,3.15,0); lg.add(disc);
+    // 雙面牌：正反兩面各一張朝外，背面數字不鏡像
+    var discMat=new THREE.MeshBasicMaterial({map:limitSignTex,transparent:true});
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.37,28),discMat);
+    disc.position.set(0,3.15,0.012); lg.add(disc);
+    var discBack=new THREE.Mesh(new THREE.CircleGeometry(0.37,28),discMat);
+    discBack.position.set(0,3.15,-0.012); discBack.rotation.y=Math.PI; lg.add(discBack);
+    cyl(MAT.darkSteel,0.37,0.02,0,3.15,0,lg,"z");
     scene.add(lg); limitSigns.push(lg);
   }
   // S 停車標
@@ -2104,9 +2116,12 @@ function init3D(){
   });
   var stopSign=new THREE.Group();
   cyl(MAT.darkSteel,0.06,2.2,0,1.1,0,stopSign);
-  var stopBoard=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),
-    new THREE.MeshBasicMaterial({map:stopSignTex,side:THREE.DoubleSide}));
-  stopBoard.position.y=1.85; stopSign.add(stopBoard);
+  var stopMat=new THREE.MeshBasicMaterial({map:stopSignTex});
+  var stopBoard=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),stopMat);
+  stopBoard.position.set(0,1.85,0.012); stopSign.add(stopBoard);
+  var stopBoardBack=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),stopMat);
+  stopBoardBack.position.set(0,1.85,-0.012); stopBoardBack.rotation.y=Math.PI; stopSign.add(stopBoardBack);
+  box(MAT.darkSteel,0.68,0.85,0.02,0,1.85,0,stopSign);
   scene.add(stopSign);
   var stopLine=box(new THREE.MeshLambertMaterial({color:0x113311,emissive:0x2ecc71,emissiveIntensity:1.1}),
     3.4,0.06,0.4,0,0.06,0,scene);
@@ -2820,12 +2835,14 @@ function init3D(){
     // 月台監視螢幕：月台側即時示意（車門、乘客、開門側）
     a3.fillStyle="#0a1420"; a3.fillRect(0,0,320,200);
     a3.fillStyle="#12324f"; a3.fillRect(0,0,320,34);
-    a3.fillStyle="#bfe3ff"; a3.font="900 21px 'Noto Sans TC',sans-serif"; a3.textAlign="left";
+    a3.fillStyle="#bfe3ff"; a3.font="900 19px 'Noto Sans TC',sans-serif"; a3.textAlign="left";
     var monSt=G?(Math.abs(remaining())<90&&target()?target():G.trip[G.currentIdx]):null;
     var monSide=monSt?doorSideOf(monSt):"left";
-    a3.fillText("月台監視 "+(monSt?monSt.code+" "+monSt.name:"—"),10,25);
+    var monTitle="月台監視 "+(monSt?monSt.code+" "+monSt.name:"—");
+    while(monTitle.length>4&&a3.measureText(monTitle).width>196) monTitle=monTitle.slice(0,-1);
+    a3.fillText(monTitle,10,24);
     a3.textAlign="right"; a3.fillStyle=G&&G.doorsOpen?"#2ecc71":"#ff6b7a";
-    a3.fillText(G?(G.doorsOpen?"車門開啟":"車門關閉"):"—",310,25);
+    a3.fillText(G?(G.doorsOpen?"車門開啟":"車門關閉"):"—",308,24);
     // 月台面與警戒線
     a3.fillStyle="#39434f"; a3.fillRect(0,138,320,62);
     a3.fillStyle="#ffd23f"; a3.fillRect(0,134,320,5);
@@ -2908,7 +2925,7 @@ function init3D(){
   var QUALITY={
     high:{pr:1.75,fogFar:460,sleepers:230,shadow:true,dust:true,passengers:1},
     medium:{pr:1.25,fogFar:340,sleepers:190,shadow:false,dust:true,passengers:0.75},
-    low:{pr:0.65,fogFar:190,sleepers:130,shadow:false,dust:false,passengers:0.45}
+    low:{pr:0.65,fogFar:190,sleepers:175,shadow:false,dust:false,passengers:0.45}
   };
   function applyQuality(tier,note){
     qualityTier=tier;
@@ -3068,8 +3085,8 @@ function init3D(){
         var dz=(G?G.v:0)*dt;
         for(var i=0;i<dustN;i++){
           arr[i*3+2]+=dz;
-          if(arr[i*3+2]>6) arr[i*3+2]-=150;
-          if(arr[i*3+2]<-150) arr[i*3+2]+=150;
+        if(arr[i*3+2]>66) arr[i*3+2]-=210;
+        if(arr[i*3+2]<-144) arr[i*3+2]+=210;
         }
         dustGeo.attributes.position.needsUpdate=true;
       }
@@ -3233,7 +3250,9 @@ function init3D(){
     ownTrain.visible=viewMode==="platform";
     camera.rotation.order="YXZ";
     if(viewMode==="cab"){
-      camera.position.set(0.5+swayX,2.5+bobY,3.55);
+      // 直式：相機置中後移，目的地牌與三面螢幕完整入鏡、不被 HUD 壓住
+      if(innerWidth<innerHeight) camera.position.set(0.15+swayX,2.55+bobY,4.15);
+      else camera.position.set(0.5+swayX,2.5+bobY,3.55);
       camera.rotation.y=lookYaw+curveYaw;
       camera.rotation.x=-0.045+lookPitch+nod;
       camera.rotation.z=curveRoll+(reducedMotion?0:Math.sin(pos*2.3)*0.0035*speedFrac);
@@ -3246,13 +3265,14 @@ function init3D(){
       var platSide2=1;
       var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):previewStation();
       platSide2=doorSideOf(monSt2)==="left"?-1:1;
-      camera.position.set(platSide2*3.1,3.0+bobY*0.3,-19);
-      camera.lookAt(0,1.6,22);
+      // 相機固定在隧道淨空內（牆 x=-8.6/5.4、天花 5.9），不穿入幾何面
+      camera.position.set(platSide2*3.05,3.05+bobY*0.3,-19);
+      camera.lookAt(0,1.7,24);
       camera.rotateY(lookYaw*0.6);
       camera.rotateX(lookPitch*0.6);
       camera.rotation.z+=curveRoll*0.3;
     }
-    var baseFov=innerWidth<innerHeight?76:64;
+    var baseFov=innerWidth<innerHeight?88:64;
     var targetFov=baseFov+(reducedMotion||viewMode!=="cab"?0:speedFrac*7);
     if(Math.abs(camera.fov-targetFov)>0.08){
       camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*3);
