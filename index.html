@@ -114,7 +114,9 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 .notchseg.active-power{background:#0d3b22;border-color:var(--green);color:#b9ffd6}
 .notchseg.active-brake{background:#3d0a10;border-color:var(--danger);color:#ffd2d7}
 .notchseg.active-zero{background:#2a3342;border-color:#8fa1b8;color:#fff}
-#notchSlider{width:100%;height:30px;accent-color:var(--accent);margin:0}
+#notchSlider{width:100%;height:34px;accent-color:var(--accent);margin:0;touch-action:none}
+#notchSlider::-webkit-slider-thumb{width:34px;height:34px}
+#notchSlider::-moz-range-thumb{width:30px;height:30px}
 #deckSide{display:flex;flex-direction:column;gap:7px}
 #deckSide .deckbtn{min-height:0;flex:1;padding:5px 12px;font-size:.86rem}
 
@@ -340,7 +342,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 #hudRight{width:var(--hudR);display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:7px;align-items:start}
 #speedChip{flex:1 1 0;min-width:0}
 #hudBtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-#hudBtns .iconbtn{min-height:40px;padding:5px 3px;font-size:.8rem;white-space:nowrap}
+#hudBtns .iconbtn{min-height:44px;padding:5px 3px;font-size:.8rem;white-space:nowrap}
 #announceBar{top:calc(64px + 4vh + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
   right:calc(22px + env(safe-area-inset-right,0px) + var(--hudR));
   transform:none;width:auto;max-width:none}
@@ -359,7 +361,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
   padding:8px 18px;font-size:clamp(.92rem,2.4vw,1.15rem)}
 #gauge{bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #deckSide{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#deckSide .deckbtn{min-height:46px;padding:5px 10px;font-size:.86rem;white-space:nowrap}
+#deckSide .deckbtn{min-height:46px;padding:5px 8px;font-size:.84rem;white-space:normal;line-height:1.15}
 #notchBox{min-width:min(260px,34vw)}
 #btnDoor{min-width:64px}
 #drawer{visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s;
@@ -394,7 +396,7 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
   #lampSignal{display:none}
   #hudNext{white-space:normal;line-height:1.35;font-size:.8rem}
   #hudBtns{grid-template-columns:1fr 1fr}
-  #hudBtns .iconbtn{min-height:40px!important;padding:5px 4px!important;font-size:.8rem!important}
+  #hudBtns .iconbtn{min-height:44px!important;padding:5px 4px!important;font-size:.8rem!important}
   /* 直式：廣播排在目的地牌下方（牌面約 y228–254），不壓左上資訊框與牌面 */
   #announceBar{left:calc(8px + env(safe-area-inset-left,0px));
     right:calc(8px + env(safe-area-inset-right,0px));
@@ -418,7 +420,7 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
   #hudRight{right:calc(8px + env(safe-area-inset-right,0px));
     top:calc(6px + env(safe-area-inset-top,0px));max-width:none}
   #hudBtns{grid-template-columns:repeat(4,1fr)}
-  #hudBtns .iconbtn{min-height:40px!important;padding:5px 3px!important;font-size:.78rem!important}
+  #hudBtns .iconbtn{min-height:44px!important;padding:5px 3px!important;font-size:.78rem!important}
   #announceBar{left:calc(18px + env(safe-area-inset-left,0px) + var(--hudL));
     right:calc(18px + env(safe-area-inset-right,0px) + var(--hudR));
     top:calc(58px + env(safe-area-inset-top,0px))}
@@ -1691,8 +1693,8 @@ function init3D(){
   container.appendChild(renderer.domElement);
 
   var scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x0a0e13);
-  scene.fog=new THREE.Fog(0x0a0e13,16,200);
+  scene.background=new THREE.Color(0x2e3947);
+  scene.fog=new THREE.Fog(0x2e3947,16,220);
   var camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,0.08,900);
   camera.position.set(0.5,2.5,3.55);
 
@@ -1734,7 +1736,7 @@ function init3D(){
     g.fillStyle=stripe; g.fillRect(0,h*0.30,w,7);
     g.fillStyle="rgba(255,255,255,.16)"; g.fillRect(0,h*0.72,w,26);
     for(var i=0;i<900;i++){ g.fillStyle="rgba(0,0,0,.18)"; g.fillRect(Math.random()*w,Math.random()*h,3,2); }
-    },[26,1]);
+    },[42,1]);
   }
   var tunnelWallTexByLine={
     red:makeTunnelWallTex("rgba(230,0,18,.85)"),
@@ -1753,7 +1755,7 @@ function init3D(){
     for(var i=0;i<1500;i++){ var s=2+Math.random()*5;
       g.fillStyle="hsl(220,6%,"+(22+Math.random()*30)+"%)";
       g.beginPath(); g.arc(Math.random()*w,Math.random()*h,s,0,6.29); g.fill(); }
-  },[4,90]);
+  },[4,147]);
   var buildingTex=canvasTex(256,512,function(g,w,h){
     g.fillStyle="#7e8a96"; g.fillRect(0,0,w,h);
     for(var y=14;y<h-20;y+=34)for(var x=14;x<w-20;x+=34){
@@ -1765,7 +1767,7 @@ function init3D(){
     g.fillStyle="#33373d"; g.fillRect(0,0,w,h);
     g.fillStyle="#f5f5f5"; g.fillRect(w/2-4,10,8,80); g.fillRect(w/2-4,150,8,80);
     g.fillStyle="#ffd23f"; g.fillRect(8,0,6,h); g.fillRect(w-14,0,6,h);
-  },[1,60]);
+  },[1,84]);
 
   var MAT={
     rail:std(0xc9d2dc,0.28,0.95),
@@ -1774,7 +1776,7 @@ function init3D(){
     thirdRail:std(0xd8a722,0.55,0.25),
     concrete:new THREE.MeshLambertMaterial({map:concreteTex,roughness:0.92}),
     tunnelWall:new THREE.MeshLambertMaterial({map:tunnelWallTex,roughness:0.9}),
-    tunnelCeil:std(0x39424d,0.95,0),
+    tunnelCeil:std(0x5d6a7a,0.95,0,{emissive:0x3a4552}),
     platform:new THREE.MeshLambertMaterial({map:platformTex,roughness:0.6}),
     platformSide:std(0x6d757e,0.9,0),
     yellow:std(0xf2c618,0.7,0),
@@ -1818,16 +1820,16 @@ function init3D(){
 
   /* ---- 軌道（雙軌、枕木、第三軌） ---- */
   var trackGroup=new THREE.Group(); scene.add(trackGroup);
-  var ballast=new THREE.Mesh(new THREE.PlaneGeometry(13.8,380),MAT.ballast);
-  ballast.rotation.x=-Math.PI/2; ballast.position.set(-1.6,-0.24,-110);
+  var ballast=new THREE.Mesh(new THREE.PlaneGeometry(13.8,620),MAT.ballast);
+  ballast.rotation.x=-Math.PI/2; ballast.position.set(-1.6,-0.24,-100);
   ballast.receiveShadow=true; trackGroup.add(ballast);
   [-0.75,0.75,-6.95,-5.45].forEach(function(x){
-    box(MAT.rail,0.075,0.16,380,x,0.02,-110,trackGroup);
-    box(MAT.darkSteel,0.16,0.05,380,x,-0.08,-110,trackGroup);
+    box(MAT.rail,0.075,0.16,620,x,0.02,-100,trackGroup);
+    box(MAT.darkSteel,0.16,0.05,620,x,-0.08,-100,trackGroup);
   });
   // 第三軌（供電軌，黃色護蓋）
-  box(MAT.thirdRail,0.22,0.13,380,1.62,0.10,-110,trackGroup);
-  box(MAT.thirdRail,0.22,0.13,380,-4.55,0.10,-110,trackGroup);
+  box(MAT.thirdRail,0.22,0.13,620,1.62,0.10,-100,trackGroup);
+  box(MAT.thirdRail,0.22,0.13,620,-4.55,0.10,-100,trackGroup);
   var SLEEPER_MAX=230, sleeperSpacing=1.6;
   var sleepers=new THREE.InstancedMesh(new THREE.BoxGeometry(2.5,0.11,0.42),MAT.sleeper,SLEEPER_MAX*2);
   sleepers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1837,7 +1839,7 @@ function init3D(){
     var off=((pos%sleeperSpacing)+sleeperSpacing)%sleeperSpacing;
     var idx=0;
     for(var i=0;i<count;i++){
-      var z=74-i*sleeperSpacing+off; // 向車後延伸，月台視角車後也有枕木
+      var z=125-i*sleeperSpacing+off; // 向車後延伸，月台視角車後也有枕木
       dummy.position.set(0,-0.16,z); dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
       dummy.updateMatrix(); sleepers.setMatrixAt(idx++,dummy.matrix);
       dummy.position.set(-6.2,-0.16,z); dummy.updateMatrix(); sleepers.setMatrixAt(idx++,dummy.matrix);
@@ -1857,22 +1859,28 @@ function init3D(){
   tunnelWallTexR=tunnelWallTexRByLine[setupLine];
   var tunnelWallMatR=new THREE.MeshLambertMaterial({map:tunnelWallTexR,roughness:0.9});
   [-8.6,5.4].forEach(function(x){
-    var wall=new THREE.Mesh(new THREE.PlaneGeometry(380,6.4),x<0?MAT.tunnelWall:tunnelWallMatR);
-    wall.position.set(x,2.7,-110); wall.rotation.y=x<0?Math.PI/2:-Math.PI/2;
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(620,6.4),x<0?MAT.tunnelWall:tunnelWallMatR);
+    wall.position.set(x,2.7,-100); wall.rotation.y=x<0?Math.PI/2:-Math.PI/2;
     tunnelGroup.add(wall);
   });
-  var tunnelCeilMesh=new THREE.Mesh(new THREE.PlaneGeometry(15,380),MAT.tunnelCeil);
+  var tunnelCeilMesh=new THREE.Mesh(new THREE.PlaneGeometry(15,620),MAT.tunnelCeil);
   var ceil=tunnelCeilMesh;
-  ceil.rotation.x=Math.PI/2; ceil.position.set(-1.6,5.9,-110); tunnelGroup.add(ceil);
+  ceil.rotation.x=Math.PI/2; ceil.position.set(-1.6,5.9,-100); tunnelGroup.add(ceil);
+  // 隧道頂燈帶（雙軌上方）：月台視角上方有結構與光源，不再大片暗面；美麗島穹頂時隨天花隱藏
+  var tunnelLightStrips=[];
+  [-6.2,0].forEach(function(lx){
+    box(MAT.darkSteel,0.5,0.08,620,lx,5.88,-100,tunnelGroup);
+    tunnelLightStrips.push(box(MAT.lampOn,0.34,0.06,620,lx,5.82,-100,tunnelGroup));
+  });
   // 電纜托盤與管線
   [-8.25,5.05].forEach(function(x){
-    box(MAT.darkSteel,0.34,0.07,380,x,4.35,-110,tunnelGroup);
-    cyl(MAT.steel,0.055,380,x,4.62,-110,tunnelGroup,"z");
-    cyl(std(0xb03a2e,0.6,0.3),0.045,380,x,4.78,-110,tunnelGroup,"z");
-    cyl(std(0x2e6db0,0.6,0.3),0.045,380,x,4.92,-110,tunnelGroup,"z");
+    box(MAT.darkSteel,0.34,0.07,620,x,4.35,-100,tunnelGroup);
+    cyl(MAT.steel,0.055,620,x,4.62,-100,tunnelGroup,"z");
+    cyl(std(0xb03a2e,0.6,0.3),0.045,620,x,4.78,-100,tunnelGroup,"z");
+    cyl(std(0x2e6db0,0.6,0.3),0.045,620,x,4.92,-100,tunnelGroup,"z");
   });
   // 隧道環框（柱+樑）與壁燈：instanced 回收
-  var RING_N=22, ringSpacing=15;
+  var RING_N=30, ringSpacing=15;
   var ringPillars=new THREE.InstancedMesh(new THREE.BoxGeometry(0.42,6.1,0.5),MAT.concrete,RING_N*2);
   var ringBeams=new THREE.InstancedMesh(new THREE.BoxGeometry(14.4,0.55,0.5),MAT.concrete,RING_N);
   var wallLamps=new THREE.InstancedMesh(new THREE.BoxGeometry(0.14,0.2,1.7),MAT.lampOn,RING_N*2);
@@ -1883,7 +1891,7 @@ function init3D(){
   function updateTunnel(pos){
     var off=((pos%ringSpacing)+ringSpacing)%ringSpacing;
     for(var i=0;i<RING_N;i++){
-      var z=70-i*ringSpacing+off; // 環框向車後延伸，月台視角不見黑面
+      var z=140-i*ringSpacing+off; // 環框向車後延伸，月台視角不見黑面
       var worldZ=pos-z;
       var nearStation=tunnelStationPos!==null&&Math.abs(worldZ-tunnelStationPos)<62;
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
@@ -1904,7 +1912,7 @@ function init3D(){
   var dustGeo=new THREE.BufferGeometry();
   var dustN=260, dustPos=new Float32Array(dustN*3);
   for(var di=0;di<dustN;di++){
-    dustPos[di*3]=-7+Math.random()*11; dustPos[di*3+1]=0.3+Math.random()*4.6; dustPos[di*3+2]=60-Math.random()*210;
+    dustPos[di*3]=-7+Math.random()*11; dustPos[di*3+1]=0.3+Math.random()*4.6; dustPos[di*3+2]=120-Math.random()*330;
   }
   dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
   var softTex=canvasTex(64,64,function(g,w,h){
@@ -1927,20 +1935,20 @@ function init3D(){
     g.fillStyle="#c9cdd2"; g.fillRect(26,26,w-52,8); g.fillRect(26,26,8,h-52);
   },[14,14]);
   var groundMat=new THREE.MeshLambertMaterial({map:groundTex,roughness:1});
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(760,760),groundMat);
-  ground.rotation.x=-Math.PI/2; ground.position.set(0,-9,-260); ground.receiveShadow=true;
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),groundMat);
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,-9,-160); ground.receiveShadow=true;
   outdoorGroup.add(ground);
-  var road=new THREE.Mesh(new THREE.PlaneGeometry(13,460),new THREE.MeshLambertMaterial({map:roadTex,roughness:0.9}));
-  road.rotation.x=-Math.PI/2; road.position.set(17,-8.92,-170); outdoorGroup.add(road);
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(13,640),new THREE.MeshLambertMaterial({map:roadTex,roughness:0.9}));
+  road.rotation.x=-Math.PI/2; road.position.set(17,-8.92,-110); outdoorGroup.add(road);
   var road2=road.clone(); road2.position.x=-24; outdoorGroup.add(road2);
   // 高架橋面與護欄
   var deckGroup=new THREE.Group(); outdoorGroup.add(deckGroup);
   var deckTex=concreteTex.clone(); deckTex.needsUpdate=true;
-  deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping; deckTex.repeat.set(2,56);
-  var deck=box(new THREE.MeshLambertMaterial({map:deckTex}),14.6,0.65,400,-1.6,-0.62,-110,deckGroup); deck.receiveShadow=true;
+  deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping; deckTex.repeat.set(2,87);
+  var deck=box(new THREE.MeshLambertMaterial({map:deckTex}),14.6,0.65,620,-1.6,-0.62,-100,deckGroup); deck.receiveShadow=true;
   [-8.75,5.55].forEach(function(x){
-    box(MAT.concrete,0.34,1.05,400,x,0.25,-110,deckGroup);
-    box(MAT.steel,0.1,0.1,400,x,0.86,-110,deckGroup);
+    box(MAT.concrete,0.34,1.05,620,x,0.25,-100,deckGroup);
+    box(MAT.steel,0.1,0.1,620,x,0.86,-100,deckGroup);
   });
   var PIER_N=14, pierSpacing=30;
   var piers=new THREE.InstancedMesh(new THREE.CylinderGeometry(1.05,1.3,9,14),MAT.concrete,PIER_N);
@@ -2097,7 +2105,7 @@ function init3D(){
   var limitSigns=[];
   for(var li=0;li<4;li++){
     var lg=new THREE.Group();
-    cyl(MAT.darkSteel,0.05,2.9,0,1.45,0,lg);
+    cyl(MAT.darkSteel,0.05,2.78,0,1.39,0,lg);
     // 雙面牌：正反兩面各一張朝外，背面數字不鏡像
     var discMat=new THREE.MeshBasicMaterial({map:limitSignTex,transparent:true});
     var disc=new THREE.Mesh(new THREE.CircleGeometry(0.37,28),discMat);
@@ -2115,7 +2123,7 @@ function init3D(){
     g.textAlign="center"; g.textBaseline="middle"; g.fillText("S",w/2,h/2+4);
   });
   var stopSign=new THREE.Group();
-  cyl(MAT.darkSteel,0.06,2.2,0,1.1,0,stopSign);
+  cyl(MAT.darkSteel,0.06,1.45,0,0.72,0,stopSign);
   var stopMat=new THREE.MeshBasicMaterial({map:stopSignTex});
   var stopBoard=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),stopMat);
   stopBoard.position.set(0,1.85,0.012); stopSign.add(stopBoard);
@@ -2156,9 +2164,10 @@ function init3D(){
       g.fillStyle="#fff"; g.textAlign="left";
       g.font="900 96px 'Noto Sans TC',sans-serif";
       g.fillText(st.name,228,104);
-      g.fillStyle="#ffd9a0"; g.font="700 44px sans-serif";
-      var en=st.en.length>30?st.en.slice(0,30):st.en;
-      g.fillText(en,232,182);
+      g.fillStyle="#ffd9a0";
+      var enSize=44; g.font="700 "+enSize+"px sans-serif";
+      while(enSize>20&&g.measureText(st.en).width>w-260){ enSize-=2; g.font="700 "+enSize+"px sans-serif"; }
+      g.fillText(st.en,232,182);
       g.fillStyle="#9aa7b8"; g.font="700 34px 'Noto Sans TC',sans-serif";
       g.textAlign="right"; g.fillText(TYPE_NAME[st.type]+"・"+PLAT_NAME[st.platform],w-28,58);
     });
@@ -2344,10 +2353,14 @@ function init3D(){
       cyl(MAT.darkSteel,0.035,0.75,platEdgeX+side*0.95,ceilY-0.38,sz-1.6,g);
       cyl(MAT.darkSteel,0.035,0.75,platEdgeX+side*0.95,ceilY-0.38,sz+1.6,g);
       var signMat=new THREE.MeshBasicMaterial({map:signTex});
-      var sign=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.92,4.6),
-        [signMat,signMat,MAT.black,MAT.black,MAT.black,MAT.black]);
-      sign.position.set(platEdgeX+side*0.95,ceilY-1.3,sz);
-      g.add(sign);
+      var signX=platEdgeX+side*0.95;
+      box(MAT.black,0.1,0.98,4.66,signX,ceilY-1.3,sz,g);
+      [1,-1].forEach(function(f){
+        var face=new THREE.Mesh(new THREE.PlaneGeometry(4.6,0.92),signMat);
+        face.position.set(signX+f*0.056,ceilY-1.3,sz);
+        face.rotation.y=f>0?Math.PI/2:-Math.PI/2;
+        g.add(face);
+      });
     });
     // 廣告燈箱
     var adX=platCenterX+side*(platWidth/2-0.32);
@@ -2760,7 +2773,9 @@ function init3D(){
     if(txt===destLast) return; destLast=txt;
     var g=destCanvas.getContext("2d");
     g.fillStyle="#050505"; g.fillRect(0,0,640,112);
-    g.fillStyle="#ffb300"; g.font="900 62px 'Noto Sans TC',sans-serif";
+    g.fillStyle="#ffb300";
+    var dsz=62; g.font="900 "+dsz+"px 'Noto Sans TC',sans-serif";
+    while(dsz>26&&g.measureText(txt).width>592){ dsz-=2; g.font="900 "+dsz+"px 'Noto Sans TC',sans-serif"; }
     g.textAlign="center"; g.textBaseline="middle";
     g.fillText(txt,320,60);
     destTex.needsUpdate=true;
@@ -2779,16 +2794,22 @@ function init3D(){
     m.position.set(x,y,z); m.rotation.x=-0.14;
     cab.add(m); return m;
   }
-  var dashPanel=box(MAT.cabPanel2,2.35,0.86,0.1,-0.05,1.86,1.13,cab);
+  var dashPanel=box(MAT.cabPanel2,2.55,0.86,0.1,-0.02,1.86,1.13,cab);
   dashPanel.rotation.x=-0.14;
-  [-1.26,1.16].forEach(function(cx){ var cheek=box(MAT.cabPanel,0.1,0.8,0.55,cx,1.78,1.3,cab); cheek.rotation.x=-0.2; });
+  [-1.34,1.3].forEach(function(cx){ var cheek=box(MAT.cabPanel,0.08,0.8,0.55,cx,1.78,1.3,cab); cheek.rotation.x=-0.2; });
   screenMesh(speedTex,0.5,0.5,0.24,1.87,1.24);
   screenMesh(atpTex,0.62,0.42,-0.56,1.85,1.24);
   // 輔助小螢幕（車門/狀態）
-  var auxCanvas=document.createElement("canvas"); auxCanvas.width=320; auxCanvas.height=200;
+  var auxCanvas=document.createElement("canvas"); auxCanvas.width=480; auxCanvas.height=300;
   var auxTex=new THREE.CanvasTexture(auxCanvas);
   if(THREE.sRGBEncoding!==undefined) auxTex.encoding=THREE.sRGBEncoding;
-  screenMesh(auxTex,0.54,0.34,0.86,1.85,1.24);
+  screenMesh(auxTex,0.52,0.325,0.83,1.85,1.24);
+  function fitFont(g,text,maxW,weight,size,family){
+    var sz=size;
+    g.font=weight+" "+sz+"px "+(family||"'Noto Sans TC',sans-serif");
+    while(sz>11&&g.measureText(text).width>maxW){ sz-=1; g.font=weight+" "+sz+"px "+(family||"'Noto Sans TC',sans-serif"); }
+    return sz;
+  }
   function drawScreens(now){ now=now||0;
     var kmh=G?Math.abs(G.v)*3.6:0, limit=speedLimit();
     var g=speedCanvas.getContext("2d");
@@ -2824,51 +2845,59 @@ function init3D(){
     a2.fillText("限速",18,102); a2.fillText("下一站",18,152); a2.fillText("距離",18,202); a2.fillText("建議速度",18,252);
     a2.fillStyle="#fff"; a2.font="700 34px 'IBM Plex Mono',monospace"; a2.textAlign="right";
     a2.fillText(limit+" km/h",402,104);
-    a2.font="900 32px 'Noto Sans TC',sans-serif";
-    a2.fillText(t?(t.code+" "+t.name):"—",402,154);
+    var nextTxt=t?(t.code+" "+t.name):"—";
+    fitFont(a2,nextTxt,262,"900",32);
+    a2.fillText(nextTxt,402,154);
     a2.font="700 34px 'IBM Plex Mono',monospace";
     a2.fillText(t?Math.max(0,Math.round(rem))+" m":"—",402,204);
     a2.fillText(t&&rem>0?Math.round(suggestedSpeed())+" km/h":"—",402,254);
     atpTex.needsUpdate=true;
 
     var a3=auxCanvas.getContext("2d");
-    // 月台監視螢幕：月台側即時示意（車門、乘客、開門側）
-    a3.fillStyle="#0a1420"; a3.fillRect(0,0,320,200);
-    a3.fillStyle="#12324f"; a3.fillRect(0,0,320,34);
-    a3.fillStyle="#bfe3ff"; a3.font="900 19px 'Noto Sans TC',sans-serif"; a3.textAlign="left";
+    // 月台監視螢幕：月台側即時示意（車門、乘客、開門側）；所有文字留邊距、長站名縮字不切字
+    a3.fillStyle="#0a1420"; a3.fillRect(0,0,480,300);
+    a3.fillStyle="#12324f"; a3.fillRect(0,0,480,52);
+    a3.textBaseline="middle";
     var monSt=G?(Math.abs(remaining())<90&&target()?target():G.trip[G.currentIdx]):null;
     var monSide=monSt?doorSideOf(monSt):"left";
     var monTitle="月台監視 "+(monSt?monSt.code+" "+monSt.name:"—");
-    while(monTitle.length>4&&a3.measureText(monTitle).width>196) monTitle=monTitle.slice(0,-1);
-    a3.fillText(monTitle,10,24);
+    var monStatus=G?(G.doorsOpen?"車門開啟":"車門關閉"):"—";
+    fitFont(a3,monStatus,120,"900",27);
+    var statusW=a3.measureText(monStatus).width;
+    a3.fillStyle="#bfe3ff"; a3.textAlign="left";
+    fitFont(a3,monTitle,480-36-statusW-18,"900",27);
+    a3.fillText(monTitle,18,27);
     a3.textAlign="right"; a3.fillStyle=G&&G.doorsOpen?"#2ecc71":"#ff6b7a";
-    a3.fillText(G?(G.doorsOpen?"車門開啟":"車門關閉"):"—",308,24);
+    fitFont(a3,monStatus,120,"900",27);
+    a3.fillText(monStatus,462,27);
     // 月台面與警戒線
-    a3.fillStyle="#39434f"; a3.fillRect(0,138,320,62);
-    a3.fillStyle="#ffd23f"; a3.fillRect(0,134,320,5);
+    a3.fillStyle="#39434f"; a3.fillRect(0,207,480,93);
+    a3.fillStyle="#ffd23f"; a3.fillRect(0,201,480,7);
     // 列車側面與車門
-    a3.fillStyle="#dfe6ee"; a3.fillRect(14,52,292,82);
-    a3.fillStyle=LINES[G?G.line:setupLine].color; a3.fillRect(14,108,292,16);
+    a3.fillStyle="#dfe6ee"; a3.fillRect(21,78,438,123);
+    a3.fillStyle=LINES[G?G.line:setupLine].color; a3.fillRect(21,162,438,24);
     a3.fillStyle="#22303f";
-    for(var wx=24;wx<290;wx+=44) a3.fillRect(wx,62,32,30);
-    var doorOpenPx=G&&G.doorsOpen?26:2;
-    [70,160,250].forEach(function(dx){
-      a3.fillStyle="#aeb9c6"; a3.fillRect(dx-24,58,48,76);
-      a3.fillStyle="#10151d"; a3.fillRect(dx-doorOpenPx/2,58,doorOpenPx,76);
+    for(var wx=36;wx<435;wx+=66) a3.fillRect(wx,93,48,45);
+    var doorOpenPx=G&&G.doorsOpen?39:3;
+    [105,240,375].forEach(function(dx){
+      a3.fillStyle="#aeb9c6"; a3.fillRect(dx-36,87,72,114);
+      a3.fillStyle="#10151d"; a3.fillRect(dx-doorOpenPx/2,87,doorOpenPx,114);
       a3.fillStyle=G&&G.doorsOpen?"#2ecc71":"#ff4757";
-      a3.beginPath(); a3.arc(dx,50,5,0,6.29); a3.fill();
+      a3.beginPath(); a3.arc(dx,75,7,0,6.29); a3.fill();
     });
     // 乘客（上下車時往車門移動）
     var monProg=G&&G.doorsOpen?(G.exchangeDone?1:1-Math.max(0,G.exchange)/9):0;
     for(var pi=0;pi<9;pi++){
-      var px2=34+pi*32+Math.sin(now/500+pi*2.1)*3;
-      var py2=158+((pi*37)%26)-monProg*16;
+      var px2=51+pi*48+Math.sin(now/500+pi*2.1)*4;
+      var py2=237+((pi*37)%39)-monProg*24;
       a3.fillStyle="hsl("+((pi*47)%360)+",55%,55%)";
-      a3.beginPath(); a3.arc(px2,py2-12,6,0,6.29); a3.fill();
-      a3.fillRect(px2-6,py2-6,12,20);
+      a3.beginPath(); a3.arc(px2,py2-18,9,0,6.29); a3.fill();
+      a3.fillRect(px2-9,py2-9,18,30);
     }
-    a3.fillStyle="#8fa1b8"; a3.font="700 17px 'Noto Sans TC',sans-serif"; a3.textAlign="left";
-    a3.fillText((monSide==="left"?"左側":"右側")+"開門・確認月台安全",10,194);
+    var monFoot=(monSide==="left"?"左側":"右側")+"開門・確認月台安全";
+    a3.fillStyle="#c7d5e6"; a3.textAlign="left";
+    fitFont(a3,monFoot,444,"700",25);
+    a3.fillText(monFoot,18,282);
     auxTex.needsUpdate=true;
   }
   // 主控手柄（右手邊，隨檔位轉動）
@@ -3019,7 +3048,7 @@ function init3D(){
       note:raw[6],waiting:idleWaitingCache[raw[0]],km:raw[3],segKmFromPrev:0,pos:0};
   }
   var screenTimer=0, fpsAcc=0,fpsFrames=0,fpsTimer=0;
-  var skyColor=new THREE.Color(0x9fd3ef), tunnelColor=new THREE.Color(0x0a0e13);
+  var skyColor=new THREE.Color(0x9fd3ef), tunnelColor=new THREE.Color(0x2e3947);
   var tmpColor=new THREE.Color();
 
   function update3D(dt,now){
@@ -3085,8 +3114,8 @@ function init3D(){
         var dz=(G?G.v:0)*dt;
         for(var i=0;i<dustN;i++){
           arr[i*3+2]+=dz;
-        if(arr[i*3+2]>66) arr[i*3+2]-=210;
-        if(arr[i*3+2]<-144) arr[i*3+2]+=210;
+        if(arr[i*3+2]>126) arr[i*3+2]-=330;
+        if(arr[i*3+2]<-204) arr[i*3+2]+=330;
         }
         dustGeo.attributes.position.needsUpdate=true;
       }
@@ -3160,6 +3189,7 @@ function init3D(){
     tunnelCeilMesh.visible=!activeStations.some(function(as){
       return as.st.name==="美麗島"&&(!G||Math.abs(as.st.pos-G.pos)<85);
     });
+    tunnelLightStrips.forEach(function(ls){ ls.visible=tunnelCeilMesh.visible; });
     var cabinDoorAmt=(G&&G.doorsOpen)?1:0;
     cabin.userData.doorAmt=((cabin.userData.doorAmt||0)+(cabinDoorAmt-(cabin.userData.doorAmt||0))*Math.min(1,dt*3.2));
     cabin.userData.doorPanels.forEach(function(dp){
@@ -3185,7 +3215,7 @@ function init3D(){
     signals.forEach(function(sig,i){
       var worldZ=(sigStart+i)*sigSpacing+90;
       sig.group.position.set(4.55,0,-(worldZ-pos));
-      sig.group.visible=worldZ-pos>-30;
+      sig.group.visible=worldZ-pos>-70;
       if(!sigStateUsed&&worldZ-pos>0){ setSignal(sig,sigState); sigStateUsed=true; }
       else setSignal(sig,"green");
     });
@@ -3195,7 +3225,7 @@ function init3D(){
     limitSigns.forEach(function(lg,i){
       var worldZ=(limStart+i)*limSpacing+150;
       lg.position.set(4.7,0,-(worldZ-pos));
-      lg.visible=worldZ-pos>-20;
+      lg.visible=worldZ-pos>-70;
     });
 
     // 對向列車
@@ -3226,7 +3256,9 @@ function init3D(){
           cp.last=cpTxt;
           var cg2=cp.canvas.getContext("2d");
           cg2.fillStyle="#050505"; cg2.fillRect(0,0,640,96);
-          cg2.fillStyle="#ffb300"; cg2.font="900 40px 'Noto Sans TC',sans-serif";
+          cg2.fillStyle="#ffb300";
+          var psz=40; cg2.font="900 "+psz+"px 'Noto Sans TC',sans-serif";
+          while(psz>20&&cg2.measureText(cpTxt).width>600){ psz-=2; cg2.font="900 "+psz+"px 'Noto Sans TC',sans-serif"; }
           cg2.textAlign="center"; cg2.textBaseline="middle";
           cg2.fillText(cpTxt,320,50);
           cp.tex.needsUpdate=true;
@@ -3266,13 +3298,13 @@ function init3D(){
       var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):previewStation();
       platSide2=doorSideOf(monSt2)==="left"?-1:1;
       // 相機固定在隧道淨空內（牆 x=-8.6/5.4、天花 5.9），不穿入幾何面
-      camera.position.set(platSide2*3.05,3.05+bobY*0.3,-19);
-      camera.lookAt(0,1.7,24);
+      camera.position.set(platSide2*3.05,2.7+bobY*0.3,-19);
+      camera.lookAt(0,1.05,26);
       camera.rotateY(lookYaw*0.6);
       camera.rotateX(lookPitch*0.6);
       camera.rotation.z+=curveRoll*0.3;
     }
-    var baseFov=innerWidth<innerHeight?88:64;
+    var baseFov=viewMode==="platform"?(innerWidth<innerHeight?72:54):(innerWidth<innerHeight?88:64);
     var targetFov=baseFov+(reducedMotion||viewMode!=="cab"?0:speedFrac*7);
     if(Math.abs(camera.fov-targetFov)>0.08){
       camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*3);
