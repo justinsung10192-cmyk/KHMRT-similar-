@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>高雄捷運模擬器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0e13; --panel:#151a22; --panel2:#1b222e; --line:#2a3342;
+  --ink:#eef2f7; --muted:#9aa7b8; --red:#e60012; --orange:#f39800;
+  --accent:var(--red); --green:#2ecc71; --yellow:#ffd23f; --danger:#ff4757;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.wrap{max-width:1240px;margin:0 auto;padding:10px 12px 18px}
+
+/* header strip */
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.linebadge{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:1.05rem}
+.linebadge .dot{width:26px;height:26px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:.85rem;color:#fff;box-shadow:0 0 0 3px #ffffff22}
+.dest{color:var(--muted);font-weight:700}
+.topbar .spacer{flex:1}
+.iconbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+  min-height:42px;padding:8px 14px;font-weight:700}
+.iconbtn:active{transform:translateY(1px)}
+.iconbtn[aria-pressed="true"]{background:#3a2b12;border-color:var(--yellow);color:var(--yellow)}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* stage */
+.stage{background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.canvaswrap{position:relative;line-height:0}
+canvas{width:100%;aspect-ratio:16/9.4;display:block;background:#05070a}
+@media(max-width:600px){canvas{aspect-ratio:4/3.1}
+.doorlamp{top:auto;bottom:10px;left:10px}
+.doorlamp div{font-size:.68rem;padding:4px 7px}
+.limitsign{width:46px;height:46px;border-width:5px;font-size:.95rem;top:48px}}
+.announce{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:center;pointer-events:none;line-height:1.35}
+.announce span{background:#000000b8;border:1px solid #ffffff33;color:#fff;border-radius:999px;
+  padding:7px 16px;font-weight:800;font-size:clamp(.85rem,2.6vw,1.05rem);text-align:center;backdrop-filter:blur(4px)}
+.warn{position:absolute;inset:auto 0 12% 0;display:none;justify-content:center;pointer-events:none;line-height:1.3}
+.warn span{background:#c0392bee;color:#fff;font-weight:900;border-radius:10px;padding:8px 18px;font-size:clamp(.95rem,3vw,1.25rem);
+  animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.warn span{animation:none}}
+.limitsign{position:absolute;top:52px;right:12px;width:56px;height:56px;border-radius:50%;background:#fff;color:#111;
+  border:7px solid var(--red);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:1.15rem;line-height:1}
+.limitsign small{font-size:.5rem;font-weight:700}
+.limitsign.over{background:#ffe1e1;box-shadow:0 0 18px #ff4757}
+.doorlamp{position:absolute;top:52px;left:12px;display:flex;flex-direction:column;gap:5px;line-height:1.2}
+.doorlamp div{background:#000000b0;border:1px solid #ffffff2e;border-radius:8px;padding:5px 9px;font-size:.78rem;font-weight:800;color:var(--muted)}
+.doorlamp .on-green{color:#0b0e13;background:var(--green);border-color:var(--green)}
+.doorlamp .on-red{color:#fff;background:var(--danger);border-color:var(--danger)}
+.doorlamp .on-yellow{color:#0b0e13;background:var(--yellow);border-color:var(--yellow)}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:1.05fr 1.7fr .85fr 1.25fr .9fr 1.05fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.hud .cell{background:var(--panel);padding:8px 10px;min-width:0}
+.hud .k{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.06em}
+.hud .v{font-family:var(--mono);font-weight:700;font-size:clamp(.92rem,2.6vw,1.28rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .v small{font-size:.62em;color:var(--muted)}
+.hud .v.sans{font-family:inherit;font-weight:900}
+.late{color:var(--danger)} .early{color:var(--green)} .ontime{color:var(--ink)}
+@media(max-width:640px){.hud{grid-template-columns:1fr 1fr 1fr}
+.pids{flex-direction:column;align-items:flex-start;gap:6px}
+.pids .doorside{font-size:.78rem}
+.hud .v small{display:none}}
+
+/* stopping gauge */
+.gauge{background:var(--panel);border-top:1px solid var(--line);padding:9px 14px 11px}
+.gauge .glabel{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:5px}
+.gauge .glabel b{color:var(--ink);font-family:var(--mono)}
+.gtrack{position:relative;height:14px;background:#0d1117;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.gzone{position:absolute;top:0;bottom:0;background:#2ecc7155;border-left:1px solid var(--green);border-right:1px solid var(--green)}
+.gperfect{position:absolute;top:0;bottom:0;background:#2ecc71aa}
+.gmark{position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--yellow);border-radius:2px;transform:translateX(-2px);box-shadow:0 0 8px #ffd23f}
+
+/* route strip */
+.routestrip{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.rchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.rchip .code{background:#333d4d;color:#fff;border-radius:999px;padding:2px 8px;font-family:var(--mono);font-size:.72rem}
+.rchip.done{color:var(--ink);border-color:#2ecc7166}
+.rchip.done .code{background:var(--green);color:#06280f}
+.rchip.next{color:#fff;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rchip.next .code{background:var(--accent)}
+.rchip.missed{color:var(--danger);border-color:#ff475766;text-decoration:line-through}
+
+/* side panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font-size:1rem;font-weight:900}
+.linetabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.linetab{border:2px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:12px;padding:11px;font-weight:900;font-size:1rem;min-height:48px}
+.linetab.sel-red{border-color:var(--red);color:#fff;background:#3d0a10}
+.linetab.sel-orange{border-color:var(--orange);color:#fff;background:#3a2705}
+.selrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.selrow label{font-size:.75rem;color:var(--muted);font-weight:700;display:block}
+.selrow select{width:100%;margin-top:4px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:11px 8px;min-height:48px;font-weight:700}
+.swapbtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:46px;height:48px;font-size:1.1rem}
+.presets{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.preset{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 13px;font-weight:700;min-height:42px;font-size:.88rem}
+.preset:active{border-color:var(--accent)}
+.startbtn{width:100%;background:var(--accent);color:#fff;border:0;border-radius:13px;padding:15px;font-size:1.1rem;font-weight:900;min-height:56px}
+.startbtn:active{filter:brightness(1.2)}
+.bestline{color:var(--muted);font-size:.85rem;margin-top:9px;text-align:center;font-weight:700}
+.bestline b{color:var(--yellow);font-family:var(--mono)}
+.hidden{display:none!important}
+
+/* controls */
+.notchwrap{display:flex;gap:12px;align-items:stretch}
+.notchscale{display:flex;flex-direction:column-reverse;gap:3px;flex:1}
+.notchseg{flex:1;min-height:26px;border-radius:7px;background:#0d1117;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:.8rem;font-weight:800;color:var(--muted)}
+.notchseg .n{font-family:var(--mono)}
+.notchseg.active-power{background:#0d3b22;border-color:var(--green);color:#b9ffd6}
+.notchseg.active-brake{background:#3d0a10;border-color:var(--danger);color:#ffd2d7}
+.notchseg.active-zero{background:#2a3342;border-color:#8fa1b8;color:#fff}
+.notchbtns{display:flex;flex-direction:column;gap:8px;width:104px}
+.bigbtn{flex:1;border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  font-weight:900;font-size:1rem;min-height:64px;padding:10px 6px;line-height:1.25}
+.bigbtn small{display:block;font-size:.68rem;color:var(--muted);font-weight:700;margin-top:2px}
+.bigbtn:active{transform:translateY(1px);filter:brightness(1.35)}
+.btn-power{border-color:#2ecc7188;background:#0d2b1a}
+.btn-brake{border-color:#ff475788;background:#2b0d12}
+.sliderrow{margin-top:12px}
+.sliderrow label{font-size:.75rem;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent);margin:0}
+.actgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.actbtn{border-radius:13px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  font-weight:900;font-size:1rem;min-height:58px;padding:9px 6px;line-height:1.25}
+.actbtn small{display:block;font-size:.68rem;color:var(--muted);font-weight:700}
+.actbtn:active{filter:brightness(1.35)}
+.actbtn.door-open-state{background:#0d3b22;border-color:var(--green);color:#b9ffd6}
+.actbtn.emg{background:#4a0d14;border-color:var(--danger);color:#ffd2d7}
+.actbtn.rev-on{background:#3a2b12;border-color:var(--yellow);color:var(--yellow)}
+.keys{color:var(--muted);font-size:.8rem;line-height:1.7;margin-top:11px}
+.keys kbd{background:#0d1117;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-family:var(--mono);font-size:.75rem;color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;font-size:.85rem;line-height:1.55}
+.log li{padding:5px 0;border-bottom:1px dashed #ffffff14;color:var(--muted)}
+.log li b{color:var(--ink)}
+.log li.good b{color:var(--green)} .log li.bad b{color:var(--danger)}
+details.tutorial summary{cursor:pointer;font-weight:900;min-height:40px;display:flex;align-items:center}
+details.tutorial ol{margin:6px 0 2px;padding-left:1.3em;color:var(--muted);line-height:1.75;font-size:.9rem}
+details.tutorial b{color:var(--ink)}
+
+/* finish modal */
+.modal{position:fixed;inset:0;background:#000000c9;display:none;place-items:center;z-index:50;padding:16px;
+  padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.modal.show{display:grid}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:460px;width:100%;
+  padding:24px 22px;max-height:92dvh;overflow:auto;text-align:center}
+.grade{font-size:5.2rem;font-weight:900;line-height:1;font-family:var(--mono)}
+.grade.S{color:var(--yellow);text-shadow:0 0 34px #ffd23f88}
+.grade.A{color:var(--green)} .grade.B{color:#54b9ff} .grade.C{color:var(--danger)}
+.sheet h2{margin:6px 0 2px;font-size:1.25rem}
+.sheet .sub{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.breakdown{text-align:left;margin-bottom:18px}
+.brow{display:grid;grid-template-columns:92px 1fr 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed #ffffff14;font-size:.92rem;font-weight:700}
+.bbar{height:10px;background:#0d1117;border-radius:5px;overflow:hidden}
+.bbar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.brow .bv{font-family:var(--mono);text-align:right}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sheet .row2 button{min-height:54px;border-radius:13px;font-weight:900;font-size:1rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.sheet .row2 .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+footer{color:#5d6a7c;font-size:.78rem;text-align:center;margin-top:16px;line-height:1.6}
+/* 車內資訊顯示 PIDS */
+.pids{background:#050505;border-top:1px solid var(--line);padding:8px 14px;display:flex;gap:12px;align-items:center;min-height:44px}
+.pids .led{color:#ff9f1a;font-weight:800;font-size:clamp(.9rem,3vw,1.08rem);letter-spacing:.04em;text-shadow:0 0 8px #ff9f1a66;flex:1}
+.pids .doorside{color:#0b0e13;background:var(--yellow);font-weight:900;border-radius:7px;padding:4px 10px;font-size:.85rem;white-space:nowrap}
+.stationinfo{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:.9rem;line-height:1.65;color:var(--muted)}
+.stationinfo b{color:var(--ink)}
+.stationinfo .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:.78rem;font-weight:700;color:var(--ink)}
+/* 復刻完整度 */
+.fid-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.fid-head .big{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--yellow)}
+.fid-row{display:grid;grid-template-columns:1fr 74px 42px;gap:9px;align-items:center;padding:6px 0;border-bottom:1px dashed #ffffff14;font-size:.86rem}
+.fid-row .fname{font-weight:700;line-height:1.35}
+.fid-row .fname small{display:block;color:var(--muted);font-weight:400;font-size:.76rem;line-height:1.45}
+.fid-bar{height:9px;background:#0d1117;border-radius:5px;overflow:hidden}
+.fid-bar i{display:block;height:100%;background:var(--green);border-radius:5px}
+.fid-row .fpct{font-family:var(--mono);text-align:right;font-weight:700}
+.fid-row.pending{opacity:.75}
+.fid-row.pending .fid-bar i{background:#5d6a7c}
+.fid-note{color:var(--muted);font-size:.8rem;line-height:1.65;margin-top:9px}
+.scale-row{margin-top:10px}
+.scale-row label{font-size:.75rem;color:var(--muted);font-weight:700;display:block}
+.scale-row select{width:100%;margin-top:4px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 8px;min-height:48px;font-weight:700}
+.sheet .row2{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:480px){.sheet .row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <span class="linebadge"><span class="dot" id="lineDot">R</span><span id="lineName">紅線</span></span>
+    <span class="dest" id="destLabel">選擇行程，準備發車</span>
+    <span class="spacer"></span>
+    <button class="iconbtn hidden" id="btnMenu" type="button">換路線</button>
+    <button class="iconbtn" id="btnPause" type="button" aria-pressed="false">⏸ 暫停</button>
+    <button class="iconbtn" id="btnMute" type="button" aria-pressed="false">🔊 音效</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="stage">
+        <div class="canvaswrap">
+          <canvas id="cv" aria-label="列車駕駛艙前方視野"></canvas>
+          <div class="announce"><span id="announce">歡迎搭乘高雄捷運模擬器，請選擇路線開始駕駛</span></div>
+          <div class="doorlamp">
+            <div id="lampDoor">車門：關閉</div>
+            <div id="lampSignal">號誌：—</div>
+            <div id="lampRev" class="hidden">退行模式</div>
+          </div>
+          <div class="limitsign" id="limitSign"><span><span id="limitVal">70</span><br><small>km/h</small></span></div>
+          <div class="warn" id="warnBox"><span id="warnText">超速！</span></div>
+        </div>
+        <div class="pids"><span class="led" id="pidsText">歡迎搭乘高雄捷運模擬器 Welcome</span><span class="doorside" id="pidsDoor">—</span></div>
+        <div class="hud">
+          <div class="cell"><div class="k">速度 SPEED</div><div class="v"><span id="hSpeed">0</span><small> km/h</small></div></div>
+          <div class="cell"><div class="k">下一站 NEXT</div><div class="v sans" id="hNext">—</div></div>
+          <div class="cell"><div class="k">距離 DIST</div><div class="v"><span id="hDist">—</span><small> m</small></div></div>
+          <div class="cell"><div class="k">時刻 / 誤點</div><div class="v" id="hClock">08:00:00</div></div>
+          <div class="cell"><div class="k">車上乘客</div><div class="v"><span id="hPax">0</span><small> 人</small></div></div>
+          <div class="cell"><div class="k">舒適 / 安全</div><div class="v" id="hScore">100 / 100</div></div>
+        </div>
+        <div class="gauge">
+          <div class="glabel"><span>停車位置（黃線＝列車，綠區＝月台範圍）</span><b id="gText">尚未發車</b></div>
+          <div class="gtrack" id="gTrack">
+            <div class="gzone" id="gZone"></div>
+            <div class="gperfect" id="gPerfect"></div>
+            <div class="gmark" id="gMark"></div>
+          </div>
+        </div>
+      </div>
+      <div class="routestrip" id="routeStrip" aria-label="行程站序"></div>
+      <div class="stationinfo" id="stationInfo">下一站資訊將顯示於此：站型、月台形式、開門側、轉乘與站距。</div>
+    </div>
+
+    <aside>
+      <section class="panel" id="setupPanel">
+        <h2>選擇行程</h2>
+        <div class="linetabs">
+          <button class="linetab sel-red" id="tabRed" type="button">🔴 紅線</button>
+          <button class="linetab" id="tabOrange" type="button">🟠 橘線</button>
+        </div>
+        <div class="selrow">
+          <label>起始站<select id="selFrom"></select></label>
+          <button class="swapbtn" id="btnSwap" type="button" aria-label="交換起訖站">⇄</button>
+          <label>終點站<select id="selTo"></select></label>
+        </div>
+        <div class="scale-row"><label>行程節奏（站距縮放，站距本身為真實公里數）
+          <select id="selScale">
+            <option value="0.5" selected>標準駕駛（站距 ×0.5，約真實時間一半）</option>
+            <option value="1">真實站距（×1.0，紅線全程約 60 分鐘）</option>
+            <option value="0.3">快速體驗（站距 ×0.3）</option>
+          </select></label></div>
+        <div class="presets" id="presets"></div>
+        <button class="startbtn" id="btnStart" type="button">▶ 開始駕駛</button>
+        <div class="bestline" id="bestLine">尚無成績，跑完一段行程來拿 S 評價</div>
+      </section>
+
+      <section class="panel" id="controlPanel">
+        <h2>駕駛台</h2>
+        <div class="notchwrap">
+          <div class="notchscale" id="notchScale"></div>
+          <div class="notchbtns">
+            <button class="bigbtn btn-power" id="btnNotchUp" type="button">▲ 加速<small>W / ↑ 動力檔 +1</small></button>
+            <button class="bigbtn btn-brake" id="btnNotchDown" type="button">▼ 煞車<small>S / ↓ 煞車檔 +1</small></button>
+          </div>
+        </div>
+        <div class="sliderrow">
+          <label><span>煞車 B4</span><span>主控手柄</span><span>動力 P4</span></label>
+          <input type="range" id="notchSlider" min="-4" max="4" step="1" value="0" aria-label="主控手柄檔位">
+        </div>
+        <div class="actgrid">
+          <button class="actbtn" id="btnDoor" type="button">🚪 開門<small>D 鍵 · 停妥才可開</small></button>
+          <button class="actbtn" id="btnHorn" type="button">📯 警笛<small>H 鍵</small></button>
+          <button class="actbtn emg" id="btnEmg" type="button">🛑 緊急煞車<small>E 鍵 · 扣舒適度</small></button>
+          <button class="actbtn" id="btnReverse" type="button">↩ 退行對準<small>R 鍵 · 停車過頭時</small></button>
+        </div>
+        <div class="keys">
+          鍵盤：<kbd>W</kbd>/<kbd>S</kbd> 或 <kbd>↑</kbd>/<kbd>↓</kbd> 調手柄、<kbd>空白鍵</kbd> 強力煞車、
+          <kbd>D</kbd> 開關門、<kbd>H</kbd> 警笛、<kbd>E</kbd> 緊急煞車、<kbd>R</kbd> 退行、<kbd>P</kbd> 暫停、<kbd>M</kbd> 靜音。
+        </div>
+      </section>
+
+      <section class="panel">
+        <details class="tutorial" id="tutorial">
+          <summary>新手教學（30 秒上手）</summary>
+          <ol>
+            <li>選路線與起訖站，按<b>開始駕駛</b>。列車停在月台、車門開啟，乘客上下車完成後按 <b>D 關門</b>。</li>
+            <li>關門後推<b>動力檔 P1–P4</b> 加速（W 鍵或 ▲ 按鈕）。檔位跳太快會晃，扣舒適度。</li>
+            <li>盯著右上<b>限速牌</b>與停車儀表的<b>進站建議速度</b>：ATP 減速曲線會隨距站距離降低限速，提前收油、漸進煞車（S 鍵）。超速警告扣分，嚴重超速 ATP 自動介入煞車。</li>
+            <li>把列車停進<b>綠色月台範圍</b>，越靠近中心分數越高。停妥後按 <b>D 開門</b>，等上下車完成再關門發車。</li>
+            <li>過站不停、停太遠、誤點、急加速急煞都會扣分。終點站開門完成後結算 <b>S/A/B/C</b> 評價。</li>
+          </ol>
+        </details>
+      </section>
+
+      <section class="panel" id="fidelityPanel">
+        <h2>復刻完整度（可核對清單）</h2>
+        <div class="fid-head"><span class="big" id="fidOverall">—</span><span style="color:var(--muted);font-size:.85rem">本次完成率<br>（語音待加入，不計入）</span></div>
+        <div id="fidList"></div>
+        <div class="fid-note" id="fidNote"></div>
+      </section>
+
+      <section class="panel">
+        <h2>行車紀錄</h2>
+        <ul class="log" id="logList"><li>尚未發車。</li></ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>非官方模擬遊戲，與高雄捷運公司無關。站名、站距為真實高雄捷運資料（含 2024 年更名）；行程節奏可縮放站距，表定時間為推算，請勿作為實際搭乘依據。廣播目前為文字版，真人語音待加入，未使用 AI 合成語音。</footer>
+</div>
+
+<div class="modal" id="finishModal" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
+  <div class="sheet">
+    <div class="grade S" id="gradeLetter">S</div>
+    <h2 id="finishTitle">行程完成</h2>
+    <div class="sub" id="finishSub"></div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="row2">
+      <button type="button" id="btnTurnback" class="primary">終點折返發車</button>
+      <button type="button" id="btnAgain">再玩一次</button>
+      <button type="button" id="btnChangeRoute">換路線</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 真實站名資料（2024 更名後） ============ */
+// [代碼, 中文站名, 英文站名, 累計公里, 站型 u地下/e高架/g平面, 月台 i島式/s側式, 轉乘]
+// 累計公里：紅線依交通部運輸資料流通服務平臺公開資料；橘線依公開累計公里。
+// 站型/月台依公開車站資料整理；少數站（R24）公開來源不一致，採平面島式並於完整度面板註明。
+var RED = [
+ ["R3","小港","Siaogang",0,"u","i",""],
+ ["R4","高雄國際機場","Kaohsiung International Airport",1.50,"u","i","高雄國際機場航廈"],
+ ["R4A","草衙","Caoya",3.34,"u","i",""],
+ ["R5","前鎮高中","Cianjhen Senior High School",4.48,"u","i",""],
+ ["R6","凱旋","Kaisyuan",5.61,"u","i","轉乘環狀輕軌（前鎮之星）"],
+ ["R7","獅甲","Shihjia",6.89,"u","i",""],
+ ["R8","三多商圈","Sanduo Shopping District",7.82,"u","i",""],
+ ["R9","中央公園","Central Park",9.08,"u","i",""],
+ ["R10","美麗島","Formosa Boulevard",9.81,"u","i","轉乘橘線"],
+ ["R11","高雄車站","Kaohsiung Main Station",10.73,"u","i","轉乘台鐵"],
+ ["R12","後驛","Houyi",11.71,"u","i",""],
+ ["R13","凹子底","Aozihdi",12.68,"u","i","轉乘環狀輕軌（愛河之心）"],
+ ["R14","巨蛋","Kaohsiung Arena",13.66,"u","i",""],
+ ["R15","生態園區","Ecological District",14.89,"u","i",""],
+ ["R16","左營","Zuoying",16.48,"u","i","轉乘高鐵、台鐵（新左營）"],
+ ["R17","世運","World Games",18.15,"e","s",""],
+ ["R18","油廠國小","Oil Refinery Elementary School",18.92,"e","s",""],
+ ["R19","楠梓科技園區","Nanzih Technology Industrial Park",20.21,"e","i",""],
+ ["R20","後勁","Houjing",21.23,"e","s",""],
+ ["R21","都會公園","Metropolitan Park",22.29,"e","i",""],
+ ["R22","青埔","Cingpu",23.97,"e","i",""],
+ ["R22A","橋頭糖廠","Ciaotou Sugar Refinery",25.06,"e","i",""],
+ ["R23","橋頭火車站","Ciaotou Station",25.94,"e","i","轉乘台鐵"],
+ ["R24","岡山高醫","Kaohsiung Medical University Gangshan Hospital",28.33,"g","i",""],
+ ["RK1","岡山車站","Gangshan Station",29.72,"e","s","轉乘台鐵"]
+];
+var ORANGE = [
+ ["O1","哈瑪星","Hamasen",0,"u","i","轉乘環狀輕軌（原西子灣）"],
+ ["O2","鹽埕埔","Yanchengpu",1.32,"u","i",""],
+ ["O4","前金","Cianjin",2.63,"u","i",""],
+ ["O5","美麗島","Formosa Boulevard",3.55,"u","s","轉乘紅線"],
+ ["O6","信義國小","Sinyi Elementary School",4.38,"u","i",""],
+ ["O7","文化中心","Cultural Center",5.02,"u","i",""],
+ ["O8","五塊厝","Wukuaicuo",6.06,"u","i",""],
+ ["O9","苓雅運動園區","Lingya Sports Park",6.81,"u","i",""],
+ ["O10","衛武營","Weiwuying",7.50,"u","i",""],
+ ["O11","鳳山西站","Fongshan West",8.23,"u","i","高雄市議會"],
+ ["O12","鳳山","Fongshan",8.95,"u","i",""],
+ ["O13","大東","Dadong",9.81,"u","i",""],
+ ["O14","鳳山國中","Fongshan Junior High School",10.84,"u","i",""],
+ ["OT1","大寮","Daliao",13.06,"g","i","大寮機廠"]
+];
+var LINES = {
+  red:{name:"紅線",letter:"R",color:"#e60012",stations:RED},
+  orange:{name:"橘線",letter:"O",color:"#f39800",stations:ORANGE}
+};
+var TYPE_NAME={u:"地下站",e:"高架站",g:"平面站"};
+var PLAT_NAME={i:"島式月台",s:"側式月台"};
+// 右側行車：島式月台在行進方向左側、側式月台在右側
+function doorSideOf(st){ return st.platform==="i" ? "left" : "right"; }
+var PRESETS = [
+ {label:"美麗島 → 左營",line:"red",from:"R10",to:"R16"},
+ {label:"小港 → 美麗島",line:"red",from:"R3",to:"R10"},
+ {label:"左營 → 岡山車站",line:"red",from:"R16",to:"RK1"},
+ {label:"哈瑪星 → 大東",line:"orange",from:"O1",to:"O13"},
+ {label:"美麗島 → 大寮",line:"orange",from:"O5",to:"OT1"},
+ {label:"紅線全程",line:"red",from:"R3",to:"RK1"}
+];
+
+/* ============ 狀態 ============ */
+var $ = function(id){return document.getElementById(id)};
+var setupLine = "red";
+var bestScore = null; // 本次開啟期間最佳成績
+var G = null; // 行程狀態
+
+function segDistKm(lineKey, idx){ // 真實站間距離（累計公里差）
+  var st=LINES[lineKey].stations;
+  return Math.abs(st[idx+1][3]-st[idx][3]);
+}
+function fmtClock(sec){
+  var t = 8*3600 + Math.max(0,Math.floor(sec));
+  var h=Math.floor(t/3600)%24, m=Math.floor(t/60)%60, s=t%60;
+  return (h<10?"0":"")+h+":"+(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+}
+function rand(a,b){return Math.floor(a + Math.random()*(b-a+1))}
+
+/* ============ 音效（WebAudio 合成） ============ */
+var AC=null, masterGain=null, engineOsc=null, engineGain=null, noiseGain=null, muted=false;
+function initAudio(){
+  if(AC){ if(AC.state==="suspended") AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    masterGain = AC.createGain(); masterGain.gain.value = muted?0:0.9; masterGain.connect(AC.destination);
+    engineOsc = AC.createOscillator(); engineOsc.type="sawtooth"; engineOsc.frequency.value=42;
+    var lp = AC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=320;
+    engineGain = AC.createGain(); engineGain.gain.value=0;
+    engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(masterGain); engineOsc.start();
+    var len = AC.sampleRate*2, buf = AC.createBuffer(1,len,AC.sampleRate), d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
+    var noise = AC.createBufferSource(); noise.buffer=buf; noise.loop=true;
+    var bp = AC.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=900; bp.Q.value=0.6;
+    noiseGain = AC.createGain(); noiseGain.gain.value=0;
+    noise.connect(bp); bp.connect(noiseGain); noiseGain.connect(masterGain); noise.start();
+  }catch(e){ AC=null; }
+}
+function tone(freq,dur,type,vol,when){
+  if(!AC||muted) return;
+  var t=AC.currentTime+(when||0), o=AC.createOscillator(), g=AC.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol||0.16,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(masterGain); o.start(t); o.stop(t+dur+0.05);
+}
+function sndChime(){ tone(880,0.35,"sine",0.16,0); tone(659,0.5,"sine",0.16,0.22); }
+function sndDoorBeep(){ tone(1175,0.14,"square",0.05,0); tone(1175,0.14,"square",0.05,0.2); tone(1175,0.2,"square",0.05,0.4); }
+function sndHorn(){ tone(370,0.7,"triangle",0.22,0); tone(466,0.7,"triangle",0.18,0); }
+function sndWarn(){ tone(1568,0.16,"square",0.07,0); }
+function sndSqueal(){ if(!AC||muted)return; tone(2400+Math.random()*500,0.25,"sine",0.028,0); }
+
+/* ============ 設定面板 ============ */
+function fillSelects(keepFrom,keepTo){
+  var st = LINES[setupLine].stations;
+  [$("selFrom"),$("selTo")].forEach(function(sel){
+    sel.innerHTML="";
+    st.forEach(function(s){
+      var o=document.createElement("option");
+      o.value=s[0]; o.textContent=s[0]+" "+s[1];
+      sel.appendChild(o);
+    });
+  });
+  $("selFrom").value = keepFrom || st[0][0];
+  $("selTo").value = keepTo || st[st.length-1][0];
+  updateLineUI();
+}
+function updateLineUI(){
+  var L=LINES[setupLine];
+  document.documentElement.style.setProperty("--accent",L.color);
+  $("lineDot").textContent=L.letter;
+  $("lineName").textContent=L.name;
+  $("tabRed").className="linetab"+(setupLine==="red"?" sel-red":"");
+  $("tabOrange").className="linetab"+(setupLine==="orange"?" sel-orange":"");
+  var f=stationByCode($("selFrom").value), t=stationByCode($("selTo").value);
+  if(f&&t){
+    var st=L.stations, iF=st.indexOf(f), iT=st.indexOf(t);
+    var dirEnd = iT>iF ? st[st.length-1][1] : st[0][1];
+    $("destLabel").textContent = f[1]+" → "+t[1]+"（往 "+dirEnd+" 方向）";
+  }
+}
+function stationByCode(code){
+  var st=LINES[setupLine].stations;
+  for(var i=0;i<st.length;i++) if(st[i][0]===code) return st[i];
+  return null;
+}
+$("tabRed").onclick=function(){setupLine="red";fillSelects("R10","R16")};
+$("tabOrange").onclick=function(){setupLine="orange";fillSelects("O1","O13")};
+$("selFrom").onchange=updateLineUI;
+$("selTo").onchange=updateLineUI;
+$("btnSwap").onclick=function(){
+  var a=$("selFrom").value; $("selFrom").value=$("selTo").value; $("selTo").value=a; updateLineUI();
+};
+PRESETS.forEach(function(p){
+  var b=document.createElement("button");
+  b.type="button"; b.className="preset"; b.textContent=p.label;
+  b.onclick=function(){ setupLine=p.line; fillSelects(p.from,p.to); startTrip(); };
+  $("presets").appendChild(b);
+});
+
+/* ============ 行程建立 ============ */
+function startTrip(){
+  var fromCode=$("selFrom").value, toCode=$("selTo").value;
+  if(fromCode===toCode){ announce("起始站與終點站相同，請重新選擇"); return; }
+  initAudio();
+  var L=LINES[setupLine], st=L.stations;
+  var iFrom=st.findIndex(function(s){return s[0]===fromCode});
+  var iTo=st.findIndex(function(s){return s[0]===toCode});
+  var dir = iTo>iFrom?1:-1;
+  var scale=parseFloat($("selScale").value)||0.5;
+  var trip=[], pos=0, sched=15; // 表定 15 秒後發車
+  for(var i=iFrom;;i+=dir){
+    var s=st[i];
+    var entry={code:s[0],name:s[1],en:s[2],km:s[3],type:s[4],platform:s[5],note:s[6],
+      elevated:s[4]!=="u",pos:pos,segKmFromPrev:0,
+      schedArrival:(trip.length===0?0:sched), state:"pending", stopScore:null, delay:null,
+      waiting:makeWaiting()};
+    trip.push(entry);
+    if(i===iTo) break;
+    var km=segDistKm(setupLine, Math.min(i,i+dir));
+    var d=km*1000*scale;
+    pos+=d;
+    // 表定行駛：以平均約 42km/h（11.7m/s）加進出站加減速餘裕推算，停站 20 秒（縮放後）
+    sched += d/11.7 + 12*scale + 6;
+    if(i+dir!==iTo) sched += Math.max(10,20*scale);
+    trip[trip.length-1].segKmNext=km;
+  }
+  for(var j=1;j<trip.length;j++) trip[j].segKmFromPrev=trip[j-1].segKmNext||0;
+  trip[0].state="current";
+  G={
+    line:setupLine, trip:trip, dir:dir,
+    pos:0, v:0, notch:0, doorsOpen:true, exchange:7, exchangeDone:false,
+    targetIdx:1, currentIdx:0, elapsed:0, paused:false, finished:false,
+    emergency:false, reverse:false, atp:false,
+    pax:rand(60,140), boarded:0, alighted:0,
+    comfort:100, overspeedSec:0, doorErrors:0, leftBehind:0, missed:0, emgCount:0,
+    prevAccel:0, jerkCooldown:0, warnCooldown:0, interlockCooldown:0, squealCooldown:0,
+    announced500:false, announcedArrive:false, passTrain:null, passTimer:rand(25,45),
+    lastExchangeMsg:"", scale:scale, accelNow:0, jointMark:0, departed:false
+  };
+  // 起站上車
+  var board=rand(25,70); G.pax+=board; G.boarded+=board;
+  G.lastExchangeMsg="上車 "+board+" 人";
+  $("setupPanel").classList.add("hidden");
+  $("btnMenu").classList.remove("hidden");
+  $("finishModal").classList.remove("show");
+  setPaused(false);
+  setNotch(0,true);
+  clearLog();
+  log("行程開始","<b>"+trip[0].code+" "+trip[0].name+"</b> → <b>"+trip[trip.length-1].code+" "+trip[trip.length-1].name+"</b>，共 "+(trip.length-1)+" 站","good");
+  broadcastEvent("origin",trip[1],"本站 "+trip[0].name+"，乘客上車中。完成後請關門發車，下一站 "+trip[1].name);
+  sndChime();
+  renderRouteStrip();
+  updateHUD();
+}
+function makeWaiting(){
+  var arr=[], n=rand(10,16);
+  for(var i=0;i<n;i++) arr.push({off:rand(-55,55),side:Math.random()<0.78?1:-1,
+    hue:rand(0,360),ph:Math.random()*6.28});
+  return arr;
+}
+function target(){ return G?G.trip[G.targetIdx]:null; }
+function remaining(){ var t=target(); return t?t.pos-G.pos:0; }
+
+/* ============ 操作 ============ */
+function setNotch(n,silent){
+  n=Math.max(-4,Math.min(4,n));
+  if(G) G.notch=n;
+  $("notchSlider").value=n;
+  renderNotch();
+}
+function renderNotch(){
+  var n=G?G.notch:0, html="";
+  var labels={4:"P4 全速",3:"P3",2:"P2",1:"P1 起步",0:"N 惰行","-1":"B1","-2":"B2","-3":"B3","-4":"B4 強力煞車"};
+  for(var i=-4;i<=4;i++){
+    var cls="notchseg";
+    if(i===n) cls+= i>0?" active-power":(i<0?" active-brake":" active-zero");
+    html+='<div class="'+cls+'"><span>'+labels[i]+'</span><span class="n">'+(i>0?"+"+i:i)+'</span></div>';
+  }
+  $("notchScale").innerHTML=html;
+}
+$("btnNotchUp").onclick=function(){ initAudio(); if(G&&!G.finished) setNotch(G.notch+1); };
+$("btnNotchDown").onclick=function(){ initAudio(); if(G&&!G.finished) setNotch(G.notch-1); };
+$("notchSlider").addEventListener("input",function(e){ if(G) setNotch(parseInt(e.target.value,10)); });
+
+function toggleDoors(){
+  if(!G||G.finished||G.paused) return;
+  initAudio();
+  if(G.doorsOpen){
+    // 關門
+    if(!G.exchangeDone && G.exchange>0.5){
+      G.leftBehind++; G.comfort=Math.max(0,G.comfort-2);
+      log("提早關門","還有乘客未完成上下車，扣服務分","bad");
+      announce("車門關閉中，請勿靠近車門");
+    }else{
+      broadcastEvent("door_close",target(),"車門即將關閉，請勿靠近車門。下一站 "+(target()?target().name:"—"));
+    }
+    G.doorsOpen=false; sndDoorBeep();
+    if(G.currentIdx===G.trip.length-1 && G.exchangeDone){ finishTrip(); }
+  }else{
+    // 開門
+    if(Math.abs(G.v)>0.05){
+      G.doorErrors++;
+      announce("⚠ 列車行駛中，無法開門！"); sndWarn();
+      log("開門錯誤","行駛中嘗試開門","bad");
+      return;
+    }
+    var t=target(), cur=G.trip[G.currentIdx];
+    var nearTarget = t && Math.abs(t.pos-G.pos)<=45 && t.state!=="served";
+    var nearCurrent = cur && Math.abs(cur.pos-G.pos)<=45;
+    if(!nearTarget && !nearCurrent){
+      G.doorErrors++;
+      var rem=t?Math.round(t.pos-G.pos):0;
+      announce("⚠ 未對準月台，無法開門（距"+(t?t.name:"")+" "+rem+" 公尺）"); sndWarn();
+      log("開門錯誤","未在月台範圍內嘗試開門","bad");
+      return;
+    }
+    G.doorsOpen=true; sndDoorBeep();
+    if(nearTarget){ serveStation(t); }
+    else{
+      G.exchange=5; G.exchangeDone=false;
+      announce("車門開啟");
+    }
+  }
+  updateHUD();
+}
+function serveStation(t){
+  var offset=Math.abs(t.pos-G.pos);
+  var score = offset<=3?100:offset<=8?88:offset<=16?72:offset<=28?52:34;
+  t.stopScore=score; t.state="served";
+  t.delay=G.elapsed - t.schedArrival;
+  G.currentIdx=G.targetIdx;
+  // 乘客上下車
+  var isFinal = G.targetIdx===G.trip.length-1;
+  var alight = isFinal? G.pax : Math.min(G.pax, rand(15,90));
+  var board = isFinal? 0 : rand(15,95);
+  G.pax = G.pax - alight + board;
+  G.alighted+=alight; G.boarded+=board;
+  G.lastExchangeMsg="下車 "+alight+" 人"+(isFinal?"":"、上車 "+board+" 人");
+  G.exchange = 6 + Math.min(6,(alight+board)/28);
+  G.exchangeDone=false;
+  var delayTxt = Math.abs(t.delay)<8?"準點":(t.delay>0?"晚點 "+Math.round(t.delay)+" 秒":"提早 "+Math.round(-t.delay)+" 秒");
+  log(t.code+" "+t.name+" 到站","停車誤差 "+offset.toFixed(1)+" m（"+score+" 分）・"+delayTxt+"・"+G.lastExchangeMsg,
+      score>=72?"good":(score>=52?"":"bad"));
+  broadcastEvent(G.targetIdx===G.trip.length-1?"terminal":"arrive",t,
+    t.name+"站到了"+(t.note?"，"+t.note:"")+"。"+(doorSideOf(t)==="left"?"左側開門":"右側開門")+"，請小心月台間隙");
+  sndChime();
+  if(!isFinal){
+    G.targetIdx++;
+    G.announced500=false; G.announcedArrive=false;
+  }
+  renderRouteStrip();
+}
+$("btnDoor").onclick=toggleDoors;
+$("btnHorn").onclick=function(){ initAudio(); sndHorn(); if(G) log("警笛","嗶——",""); };
+$("btnEmg").onclick=function(){ emergencyBrake(true); };
+function emergencyBrake(manual){
+  if(!G||G.finished||Math.abs(G.v)<0.1) return;
+  if(!G.emergency){
+    G.emergency=true; G.emgCount++;
+    G.comfort=Math.max(0,G.comfort-9);
+    announce("🛑 緊急煞車！");
+    log("緊急煞車","乘客受到衝擊，舒適度 -9","bad");
+    sndWarn();
+  }
+  setNotch(-4);
+}
+$("btnReverse").onclick=function(){
+  if(!G||G.finished) return;
+  if(Math.abs(G.v)>0.05){ announce("⚠ 列車未停妥，無法切換退行"); sndWarn(); return; }
+  if(G.doorsOpen){ announce("⚠ 車門開啟中，無法退行"); sndWarn(); return; }
+  G.reverse=!G.reverse; setNotch(0);
+  announce(G.reverse?"退行模式：推 P1–P2 低速後退對準月台（限速 10 km/h）":"已切回前進方向");
+  updateHUD();
+};
+function setPaused(p){
+  if(!G) p=false;
+  if(G) G.paused=p;
+  $("btnPause").textContent=p?"▶ 繼續":"⏸ 暫停";
+  $("btnPause").setAttribute("aria-pressed",p?"true":"false");
+  if(p) announce("已暫停，按 ▶ 繼續駕駛");
+}
+$("btnPause").onclick=function(){ if(G&&!G.finished) setPaused(!G.paused); };
+$("btnMute").onclick=function(){
+  muted=!muted;
+  $("btnMute").textContent=muted?"🔇 靜音":"🔊 音效";
+  $("btnMute").setAttribute("aria-pressed",muted?"true":"false");
+  if(masterGain) masterGain.gain.value=muted?0:0.9;
+};
+$("btnStart").onclick=startTrip;
+$("btnMenu").onclick=toMenu;
+$("btnChangeRoute").onclick=function(){ $("finishModal").classList.remove("show"); toMenu(); };
+$("btnAgain").onclick=function(){ $("finishModal").classList.remove("show"); startTrip(); };
+$("btnTurnback").onclick=function(){
+  // 終點折返：起訖互換、方向切換後重新發車
+  var a=$("selFrom").value; $("selFrom").value=$("selTo").value; $("selTo").value=a;
+  updateLineUI();
+  $("finishModal").classList.remove("show");
+  startTrip();
+  log("終點折返","駕駛方向切換，往 "+G.trip[G.trip.length-1].name+" 發車","good");
+};
+function toMenu(){
+  G=null;
+  $("setupPanel").classList.remove("hidden");
+  $("btnMenu").classList.add("hidden");
+  setPaused(false);
+  announce("選擇路線與起訖站，開始下一段駕駛");
+  $("routeStrip").innerHTML="";
+  updateHUD();
+}
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT") {
+    if(e.target.id!=="notchSlider") return;
+  }
+  var k=e.key.toLowerCase();
+  if(k===" "){ e.preventDefault(); if(G&&!G.finished){ initAudio(); setNotch(-3);} return; }
+  if(k==="arrowup"||k==="arrowdown") e.preventDefault();
+  if(!G||G.finished){
+    if(k==="m") $("btnMute").click();
+    return;
+  }
+  initAudio();
+  if(k==="w"||k==="arrowup") setNotch(G.notch+1);
+  else if(k==="s"||k==="arrowdown") setNotch(G.notch-1);
+  else if(k==="d") toggleDoors();
+  else if(k==="h"){ sndHorn(); }
+  else if(k==="e") emergencyBrake(true);
+  else if(k==="r") $("btnReverse").click();
+  else if(k==="p") setPaused(!G.paused);
+  else if(k==="m") $("btnMute").click();
+});
+
+/* ============ 訊息 / 紀錄 ============ */
+var announceTimer=null;
+function announce(msg){
+  $("announce").textContent=msg;
+}
+/* 廣播事件點（文字版）：日後接真人語音檔時，依 type+station 播放對應音檔，
+   語言順序國語→台語→客語→英語；目前僅顯示文字與提示音，不使用任何合成語音。 */
+var pidsState={zh:"歡迎搭乘高雄捷運模擬器",en:"Welcome to Kaohsiung MRT Simulator",door:"—",flip:false};
+function broadcastEvent(type,station,zhText){
+  announce(zhText);
+  if(station){
+    var side=doorSideOf(station);
+    var enMap={
+      origin:"Next station: "+station.en,
+      next:"Next station: "+station.en,
+      transfer:"Next station: "+station.en+". Transfer information available.",
+      arriving:"Arriving at "+station.en,
+      arrive:"We have arrived at "+station.en,
+      terminal:"Terminal station: "+station.en+". Please take all your belongings.",
+      door_close:"Doors closing. Next station: "+station.en
+    };
+    pidsState.zh=zhText;
+    pidsState.en=enMap[type]||station.en;
+    pidsState.door=(side==="left"?"左側開門":"右側開門")+" · "+(side==="left"?"Doors open on the left":"Doors open on the right");
+  }
+  updatePids();
+  updateStationInfo(station);
+}
+function updatePids(){
+  $("pidsText").textContent=pidsState.flip?pidsState.en:pidsState.zh;
+  $("pidsDoor").textContent=pidsState.door;
+}
+setInterval(function(){ pidsState.flip=!pidsState.flip; updatePids(); },3400);
+function updateStationInfo(st){
+  var el=$("stationInfo");
+  if(!st){ el.textContent="下一站資訊將顯示於此：站型、月台形式、開門側、轉乘與站距。"; return; }
+  var side=doorSideOf(st);
+  el.innerHTML="<b>"+st.code+" "+st.name+"</b>　"+st.en+
+    '<br><span class="tag">'+TYPE_NAME[st.type]+'</span><span class="tag">'+PLAT_NAME[st.platform]+'</span>'+
+    '<span class="tag">'+(side==="left"?"左側開門":"右側開門")+'</span>'+
+    (st.note?'<span class="tag">'+st.note+'</span>':"")+
+    (st.segKmFromPrev?'<span class="tag">站距 '+st.segKmFromPrev.toFixed(2)+' km</span>':"")+
+    '<span class="tag">累計 '+st.km.toFixed(2)+' km</span>';
+}
+function clearLog(){ $("logList").innerHTML=""; }
+function log(title,body,cls){
+  var li=document.createElement("li");
+  if(cls) li.className=cls;
+  li.innerHTML="<b>"+title+"</b>　"+body;
+  var list=$("logList");
+  list.insertBefore(li,list.firstChild);
+  while(list.children.length>7) list.removeChild(list.lastChild);
+}
+function renderRouteStrip(){
+  if(!G){ $("routeStrip").innerHTML=""; return; }
+  $("routeStrip").innerHTML=G.trip.map(function(s,i){
+    var cls="rchip";
+    if(s.state==="served"||i<G.currentIdx||(i===0&&G.currentIdx>0)) cls+=" done";
+    else if(s.state==="missed") cls+=" missed";
+    else if(i===G.targetIdx) cls+=" next";
+    else if(i===G.currentIdx) cls+=" done";
+    return '<span class="'+cls+'"><span class="code">'+s.code+'</span>'+s.name+'</span>';
+  }).join("");
+}
+
+/* ============ 物理與規則 ============ */
+/* 列車性能（公開資料）：營運最高速 80km/h、最大加速度 1.0m/s²、
+   常用煞車減速度 1.0m/s²、緊急煞車 1.3m/s²、急衝率上限約 0.8m/s³ */
+var TRAIN={vmax:80,accel:1.0,brake:1.0,emg:1.3,jerk:0.85};
+function brakingCurveKmh(rem){ // 以 0.62m/s² 舒適減速度推算的進站建議速度
+  if(rem<=0) return 0;
+  return Math.min(TRAIN.vmax, Math.sqrt(2*0.62*Math.max(0,rem-6))*3.6 + 4);
+}
+function speedLimit(){
+  if(!G) return 80;
+  if(G.reverse) return 10;
+  var t=target(), rem=remaining();
+  if(t && rem>0 && rem<900){
+    // ATP 監督曲線：建議速度 + 寬容值，低速區間另設上限
+    var curve=brakingCurveKmh(rem)+9;
+    if(rem<45) curve=Math.min(curve,22);
+    else if(rem<110) curve=Math.min(curve,38);
+    return Math.max(12,Math.min(TRAIN.vmax,Math.round(curve)));
+  }
+  return TRAIN.vmax;
+}
+function step(dt){
+  if(!G||G.paused||G.finished) return;
+  G.elapsed+=dt;
+  var kmh=Math.abs(G.v)*3.6;
+  var limit=speedLimit();
+  var accel=0;
+
+  // ATP：嚴重超速自動介入煞車
+  G.atp = kmh>limit+12 && !G.reverse;
+  var targetAccel=0;
+  if(G.emergency){
+    targetAccel = -Math.sign(G.v)*TRAIN.emg;
+    if(Math.abs(G.v)<0.08){ G.v=0; G.emergency=false; setNotch(0);
+      announce("列車已停妥，緊急煞車解除"); }
+  }else if(G.atp){
+    targetAccel = -Math.sign(G.v)*0.95;
+    if(G.warnCooldown<=0){ announce("⚠ ATP 自動煞車介入：嚴重超速！"); sndWarn(); G.warnCooldown=1.2; }
+  }else if(G.notch>0){
+    if(G.doorsOpen){
+      if(G.interlockCooldown<=0){ announce("⚠ 車門開啟中，動力已鎖定（車門聯鎖），請先關門"); sndWarn(); G.interlockCooldown=2.5; }
+    }else{
+      var dirSign=G.reverse?-1:1;
+      var pNotch=[0,0.32,0.58,0.82,1.0][G.notch]; // P1–P4 對應加速度比例
+      var taper=kmh>52?Math.max(0.35,1-(kmh-52)/55):1; // 高速牽引力衰減
+      targetAccel=dirSign*TRAIN.accel*pNotch*taper;
+      if(G.reverse && kmh>9) targetAccel=0;
+      if(kmh>=TRAIN.vmax && !G.reverse) targetAccel=Math.min(targetAccel,0);
+    }
+  }else if(G.notch<0){
+    var bNotch=[0,0.28,0.52,0.78,1.0][-G.notch]; // B1–B4 常用煞車
+    targetAccel=-Math.sign(G.v)*TRAIN.brake*bNotch;
+  }
+  // 急衝率限制：加速度以 jerk 上限逼近目標（緊急煞車較快建立）
+  var jerkRate=G.emergency?2.6:TRAIN.jerk;
+  var dA=targetAccel-G.accelNow;
+  var maxStep=jerkRate*dt;
+  G.accelNow+=Math.max(-maxStep,Math.min(maxStep,dA));
+  var accel=G.accelNow;
+  // 阻力
+  accel -= G.v*0.012;
+  if(Math.abs(G.v)<0.03 && G.notch<=0 && !G.emergency){ G.v=0; accel=0; }
+
+  // 舒適度：加速度突變（急加速/急煞）
+  G.jerkCooldown-=dt;
+  if(Math.abs(accel-G.prevAccel)>0.85 && Math.abs(G.v)>1 && G.jerkCooldown<=0 && !G.emergency){
+    G.comfort=Math.max(0,G.comfort-3);
+    log("行駛不平穩",(accel<G.prevAccel?"急煞":"急加速")+"，舒適度 -3","bad");
+    G.jerkCooldown=2.5;
+  }
+  G.prevAccel+=(accel-G.prevAccel)*Math.min(1,dt*1.4);
+
+  G.v+=accel*dt;
+  if((G.notch<0||G.emergency||G.atp) && Math.sign(G.v)!==Math.sign(G.v-accel*dt) && Math.abs(G.v)<0.4) G.v=0;
+  if(G.v<0 && !G.reverse) G.v=Math.max(G.v,-0.0); // 前進模式不倒退
+  G.pos+=G.v*dt;
+  if(G.pos< -80) G.pos=-80;
+  kmh=Math.abs(G.v)*3.6;
+
+  // 超速
+  G.warnCooldown-=dt; G.interlockCooldown-=dt; G.squealCooldown-=dt;
+  var over = kmh>limit+2 && !G.doorsOpen;
+  if(over){
+    G.overspeedSec+=dt;
+    if(G.warnCooldown<=0){ sndWarn(); G.warnCooldown=0.9; }
+  }
+  // 煞車尖嘯
+  if(G.notch<=-3 && kmh>4 && kmh<38 && G.squealCooldown<=0){ sndSqueal(); G.squealCooldown=0.5; }
+
+  // 軌道接縫聲（約每 25m 一次，隨速度）
+  if(Math.abs(G.v)>2 && Math.floor(G.pos/25)!==G.jointMark){
+    G.jointMark=Math.floor(G.pos/25);
+    tone(180,0.05,"square",Math.min(0.05,Math.abs(G.v)*0.002),0);
+    tone(150,0.05,"square",Math.min(0.04,Math.abs(G.v)*0.0016),0.09);
+  }
+  // 發車後下一站預告（離開月台範圍觸發）
+  if(!G.departed && !G.doorsOpen && G.v>2 && target()){
+    var curSt=G.trip[G.currentIdx];
+    if(G.pos-curSt.pos>55){
+      G.departed=true;
+      var nt=target();
+      broadcastEvent("next",nt,"下一站，"+nt.name+(nt.note?"，"+nt.note:"")+"。"+(doorSideOf(nt)==="left"?"左側開門":"右側開門"));
+    }
+  }
+  if(G.doorsOpen) G.departed=false;
+  // 車門上下車
+  if(G.doorsOpen && !G.exchangeDone){
+    G.exchange-=dt;
+    if(G.exchange<=0){
+      G.exchangeDone=true; sndChime();
+      var isFinal=G.currentIdx===G.trip.length-1;
+      announce(isFinal?"終點站上下車完成，請關門結束行程":"上下車完成（"+G.lastExchangeMsg+"），請關門發車");
+      if(isFinal) setTimeout(function(){ if(G&&G.doorsOpen&&G.exchangeDone&&!G.finished) finishTrip(); },1600);
+    }
+  }
+
+  // 廣播：接近車站
+  var t=target(), rem=remaining();
+  if(t && !G.doorsOpen && G.v>0.5){
+    if(rem<520 && rem>300 && !G.announced500){
+      G.announced500=true;
+      broadcastEvent(t.note?"transfer":"next",t,"下一站，"+t.name+(t.note?"，"+t.note:"")+"。"+(doorSideOf(t)==="left"?"左側開門":"右側開門")+"，請提前準備下車");
+      tone(784,0.3,"sine",0.12,0); tone(1047,0.4,"sine",0.12,0.2);
+    }
+    if(rem<130 && rem>0 && !G.announcedArrive){
+      G.announcedArrive=true;
+      broadcastEvent("arriving",t,"即將抵達 "+t.name+"，請注意限速，準備停車");
+    }
+  }
+  // 過站不停
+  if(t && rem<-70 && t.state!=="served"){
+    t.state="missed"; t.stopScore=0; G.missed++;
+    log("過站不停",t.code+" "+t.name+" 未停靠，乘客無法上下車","bad");
+    announce("⚠ 過站不停："+t.name+"！");
+    sndWarn();
+    if(G.targetIdx>=G.trip.length-1){
+      // 衝過終點站
+      emergencyBrake(false);
+      G.finished=false;
+      setTimeout(function(){ if(G&&!G.finished) finishTrip(true); },2500);
+      G.targetIdx=G.trip.length-1;
+    }else{
+      G.currentIdx=G.targetIdx;
+      G.targetIdx++;
+      G.announced500=false; G.announcedArrive=false;
+    }
+    renderRouteStrip();
+  }
+  // 對向列車
+  G.passTimer-=dt;
+  if(!G.passTrain && G.passTimer<=0 && kmh>15){
+    G.passTrain={z:320,speed:16+Math.random()*8};
+    G.passTimer=rand(35,60);
+  }
+  if(G.passTrain){
+    G.passTrain.z-=(G.passTrain.speed+Math.abs(G.v))*dt;
+    if(G.passTrain.z<-90) G.passTrain=null;
+  }
+  // 引擎聲
+  if(AC&&engineGain){
+    var targetGain = muted?0:Math.min(0.11, Math.abs(G.v)*0.004 + (G.notch>0&&!G.doorsOpen?0.02:0));
+    engineGain.gain.setTargetAtTime(targetGain,AC.currentTime,0.1);
+    engineOsc.frequency.setTargetAtTime(42+Math.abs(G.v)*4.2+(G.notch>0?G.notch*4:0),AC.currentTime,0.1);
+    noiseGain.gain.setTargetAtTime(muted?0:Math.min(0.05,Math.abs(G.v)*0.0018),AC.currentTime,0.15);
+  }
+  updateHUD(over,limit);
+}
+
+/* ============ HUD ============ */
+function updateHUD(over,limit){
+  var kmh=G?Math.abs(G.v)*3.6:0;
+  limit=limit||speedLimit();
+  $("hSpeed").textContent=Math.round(kmh);
+  $("limitVal").textContent=limit;
+  $("limitSign").className="limitsign"+(over?" over":"");
+  var warn=$("warnBox");
+  if(G&&over){ warn.style.display="flex"; $("warnText").textContent="⚠ 超速 "+Math.round(kmh)+" / 限速 "+limit+" km/h"; }
+  else if(G&&G.emergency){ warn.style.display="flex"; $("warnText").textContent="🛑 緊急煞車中"; }
+  else if(G&&G.atp){ warn.style.display="flex"; $("warnText").textContent="⚠ ATP 自動煞車"; }
+  else warn.style.display="none";
+
+  if(!G){
+    $("hNext").textContent="—"; $("hDist").textContent="—";
+    $("hClock").textContent="08:00:00"; $("hPax").textContent="0"; $("hScore").textContent="100 / 100";
+    $("lampDoor").textContent="車門：—"; $("lampDoor").className="";
+    $("lampSignal").textContent="號誌：—"; $("lampSignal").className="";
+    $("gText").textContent="尚未發車";
+    positionGauge(null);
+    return;
+  }
+  var t=target(), rem=remaining();
+  $("hNext").innerHTML=t?(t.code+" "+t.name+" <small>"+t.en+"</small>"):"終點站";
+  $("hDist").textContent=t?Math.max(0,Math.round(rem)):"0";
+  $("hPax").textContent=G.pax;
+  var safety=Math.max(0,Math.round(100-G.overspeedSec*2.2-G.emgCount*4));
+  $("hScore").textContent=Math.round(G.comfort)+" / "+safety;
+  // 時刻與預估誤點
+  var clock=fmtClock(G.elapsed);
+  if(t){
+    var eta=G.elapsed+Math.max(0,rem)/12.5+(G.doorsOpen?Math.max(0,G.exchange):0);
+    var delay=eta-t.schedArrival;
+    var cls=Math.abs(delay)<10?"ontime":(delay>0?"late":"early");
+    var dTxt=Math.abs(delay)<10?"準點":(delay>0?"+"+Math.round(delay)+"s":"−"+Math.round(-delay)+"s");
+    $("hClock").innerHTML=clock+' <small class="'+cls+'">'+dTxt+'</small>';
+  }else $("hClock").textContent=clock;
+  // 車門燈
+  var dl=$("lampDoor");
+  if(G.doorsOpen){
+    dl.textContent=G.exchangeDone?"車門：開啟（可關門）":"車門：開啟・上下車 "+Math.ceil(Math.max(0,G.exchange))+"s";
+    dl.className=G.exchangeDone?"on-yellow":"on-green";
+  }else{ dl.textContent="車門：關閉"; dl.className="on-red"; }
+  $("btnDoor").innerHTML=(G.doorsOpen?"🚪 關門":"🚪 開門")+"<small>D 鍵 · 停妥才可開</small>";
+  $("btnDoor").className="actbtn"+(G.doorsOpen?" door-open-state":"");
+  // 號誌
+  var sl=$("lampSignal");
+  if(G.doorsOpen||G.emergency){ sl.textContent="號誌：🔴 停車"; sl.className="on-red"; }
+  else if(t&&rem<260){ sl.textContent="號誌：🟡 注意"; sl.className="on-yellow"; }
+  else{ sl.textContent="號誌：🟢 進行"; sl.className="on-green"; }
+  $("lampRev").className=G.reverse?"on-yellow":"hidden";
+  $("btnReverse").className="actbtn"+(G.reverse?" rev-on":"");
+  // 停車儀表
+  positionGauge(rem);
+  if(!t) $("gText").textContent="終點站";
+  else if(Math.abs(rem)<=45) $("gText").textContent="月台範圍內，誤差 "+Math.abs(rem).toFixed(1)+" m"+(Math.abs(rem)<=3?"・完美停車！":"");
+  else if(rem>0) $("gText").textContent="距停車點 "+Math.round(rem)+" m・進站建議速度 "+Math.round(brakingCurveKmh(rem))+" km/h";
+  else $("gText").textContent="已過停車點 "+Math.round(-rem)+" m"+(Math.abs(G.v)<0.05?"，可退行對準":"");
+}
+function positionGauge(rem){
+  // 儀表範圍 +120m（未到）到 -80m（過頭），左=未到、右=過頭
+  function pct(m){ return Math.max(0,Math.min(100,(120-m)/200*100)); }
+  $("gZone").style.left=pct(45)+"%"; $("gZone").style.width=(pct(-45)-pct(45))+"%";
+  $("gPerfect").style.left=pct(3)+"%"; $("gPerfect").style.width=(pct(-3)-pct(3))+"%";
+  $("gMark").style.left=(rem===null?0:pct(rem))+"%";
+  $("gMark").style.opacity=rem===null?0.25:1;
+}
+
+/* ============ 結算 ============ */
+function finishTrip(overshot){
+  if(!G||G.finished) return;
+  G.finished=true;
+  var stops=G.trip.slice(1);
+  var stopAvg=stops.reduce(function(a,s){return a+(s.stopScore||0)},0)/stops.length;
+  var punct=stops.reduce(function(a,s){
+    if(s.state!=="served") return a;
+    return a+Math.max(0,100-Math.min(85,Math.abs(s.delay)*1.4));
+  },0)/stops.length;
+  var safety=Math.max(0,100-G.overspeedSec*2.2-G.emgCount*4);
+  var service=Math.max(0,100-G.missed*38-G.doorErrors*6-G.leftBehind*8);
+  var total=Math.round(stopAvg*0.30+punct*0.20+G.comfort*0.15+safety*0.20+service*0.15);
+  if(overshot||G.missed>=2) total=Math.min(total,58);
+  var grade=total>=90?"S":total>=80?"A":total>=65?"B":"C";
+  if(bestScore===null||total>bestScore) bestScore=total;
+  $("bestLine").innerHTML="本次開啟最佳成績：<b>"+bestScore+" 分</b>";
+  var gl=$("gradeLetter"); gl.textContent=grade; gl.className="grade "+grade;
+  $("finishTitle").textContent=overshot?"衝過終點站，行程結束":"行程完成，辛苦了！";
+  var last=G.trip[G.trip.length-1];
+  $("finishSub").textContent=LINES[G.line].name+" "+G.trip[0].name+" → "+last.name+
+    "・總分 "+total+"・載客 "+G.boarded+" 人・行駛 "+fmtClock(G.elapsed).slice(3);
+  var rows=[
+    ["停車準確",Math.round(stopAvg)],["準點",Math.round(punct)],
+    ["舒適平穩",Math.round(G.comfort)],["安全駕駛",Math.round(safety)],["乘客服務",Math.round(service)]
+  ];
+  $("breakdown").innerHTML=rows.map(function(r){
+    return '<div class="brow"><span>'+r[0]+'</span><span class="bbar"><i style="width:'+r[1]+'%"></i></span><span class="bv">'+r[1]+'</span></div>';
+  }).join("")+
+  '<div class="brow"><span>超速時間</span><span></span><span class="bv">'+G.overspeedSec.toFixed(1)+'s</span></div>'+
+  '<div class="brow"><span>過站不停</span><span></span><span class="bv">'+G.missed+' 站</span></div>';
+  log("行程結算","總分 <b>"+total+"</b>，評價 <b>"+grade+"</b>","good");
+  announce("行程完成，評價 "+grade+"（"+total+" 分）");
+  sndChime(); setTimeout(sndChime,450);
+  if(engineGain) engineGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
+  if(noiseGain) noiseGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
+  $("finishModal").classList.add("show");
+}
+
+/* ============ 駕駛艙畫面（Canvas 偽 3D） ============ */
+var cv=$("cv"), ctx=cv.getContext("2d");
+function resizeCanvas(){
+  var r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+}
+window.addEventListener("resize",resizeCanvas);
+
+function drawScene(now){
+  var W=cv.width,H=cv.height;
+  if(!W) return;
+  var pos=G?G.pos:0;
+  var cur=G?G.trip[G.currentIdx]:null, t=target();
+  var rem=G?remaining():60;
+  // 場景類型：高架或隧道
+  var elevated=false;
+  if(G){
+    if(cur&&t) elevated = cur.elevated&&t.elevated ? true : (t.elevated&&rem<180)||(cur.elevated&&!t.elevated&&G.pos-cur.pos<120);
+    else if(cur) elevated=cur.elevated;
+  }
+  var horizon=H*0.44, cx=W/2, f=W*0.95;
+  function P(x,z){ z=Math.max(z,2.5); return [cx + x*f/z, horizon + H*0.34*3.2/z]; }
+  // 天空 / 隧道底
+  var sky=ctx.createLinearGradient(0,0,0,horizon);
+  if(elevated){ sky.addColorStop(0,"#7ec8f7"); sky.addColorStop(0.75,"#cfeefb"); sky.addColorStop(1,"#fdeec9"); }
+  else{ sky.addColorStop(0,"#05070a"); sky.addColorStop(1,"#141a22"); }
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,horizon+2);
+  if(elevated){
+    // 太陽與城市剪影
+    ctx.fillStyle="#fff3b0"; ctx.beginPath(); ctx.arc(W*0.8,H*0.14,H*0.05,0,6.29); ctx.fill();
+    ctx.fillStyle="#8fb6cc";
+    for(var bi=0;bi<14;bi++){
+      var bx=((bi*173 - (pos*0.6)%173)+W)% (W+120)-60;
+      var bh=H*(0.10+((bi*37)%50)/320);
+      ctx.fillRect(bx,horizon-bh,W*0.055,bh);
+    }
+    // 遠山
+    ctx.fillStyle="#a8c8b8";
+    ctx.beginPath(); ctx.moveTo(0,horizon);
+    for(var mx=0;mx<=W;mx+=W/8) ctx.lineTo(mx,horizon-H*0.05-Math.abs(Math.sin(mx*0.01+2))*H*0.07);
+    ctx.lineTo(W,horizon); ctx.fill();
+  }
+  // 地面 / 道床
+  var gnd=ctx.createLinearGradient(0,horizon,0,H);
+  if(elevated){ gnd.addColorStop(0,"#9db3a8"); gnd.addColorStop(1,"#5d6e63"); }
+  else{ gnd.addColorStop(0,"#1a2029"); gnd.addColorStop(1,"#0a0d12"); }
+  ctx.fillStyle=gnd; ctx.fillRect(0,horizon,W,H-horizon);
+  // 道床梯形
+  var bl=P(-3.4,3),br=P(3.4,3),tr=P(3.4,320),tl=P(-3.4,320);
+  ctx.fillStyle=elevated?"#6b6f72":"#232a35";
+  ctx.beginPath(); ctx.moveTo(bl[0],bl[1]); ctx.lineTo(br[0],br[1]); ctx.lineTo(tr[0],tr[1]); ctx.lineTo(tl[0],tl[1]); ctx.closePath(); ctx.fill();
+  // 枕木
+  ctx.strokeStyle=elevated?"#4a4d4f":"#39424f"; ctx.lineWidth=Math.max(1,H*0.004);
+  var sleeperGap=4, off=((pos%sleeperGap)+sleeperGap)%sleeperGap;
+  for(var sz=sleeperGap-off;sz<300;sz+=sleeperGap){
+    var a=P(-1.7,sz),b=P(1.7,sz);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    var a2=P(-6.2,sz),b2=P(-2.8,sz);
+    ctx.beginPath(); ctx.moveTo(a2[0],a2[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+  }
+  // 鋼軌（本線 + 對向線）
+  function rail(x,color,width){
+    var p1=P(x,3),p2=P(x,320);
+    ctx.strokeStyle=color; ctx.lineWidth=width;
+    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+  }
+  rail(-0.75,"#cfd8e3",Math.max(2,H*0.008)); rail(0.75,"#cfd8e3",Math.max(2,H*0.008));
+  rail(-5.25,"#8d99a8",Math.max(1.5,H*0.006)); rail(-3.75,"#8d99a8",Math.max(1.5,H*0.006));
+  // 第三軌（高捷供電軌）
+  rail(1.55,"#e8b13a",Math.max(2,H*0.007));
+
+  if(!elevated){
+    // 隧道環與壁燈
+    var ringGap=22, roff=((pos%ringGap)+ringGap)%ringGap;
+    for(var rz=ringGap-roff+6;rz<280;rz+=ringGap){
+      var rp=P(0,rz), rw=3.6*f/rz, rh=H*0.62*3.2/rz*1.9;
+      ctx.strokeStyle="rgba(120,140,165,"+Math.max(0.06,0.5-rz/500)+")";
+      ctx.lineWidth=Math.max(1,H*0.006);
+      ctx.beginPath(); ctx.ellipse(rp[0],horizon+rh*0.08,rw,rh,0,Math.PI,0); ctx.stroke();
+      // 壁燈
+      [-3.3,3.3].forEach(function(lx){
+        var lp=P(lx,rz); lp[1]=horizon-H*0.30*3.2/rz;
+        ctx.fillStyle="rgba(255,214,120,"+Math.max(0.15,0.95-rz/300)+")";
+        var lr=Math.max(1.2,H*0.05*3.2/rz);
+        ctx.beginPath(); ctx.arc(lp[0],lp[1],lr,0,6.29); ctx.fill();
+      });
+    }
+  }else{
+    // 高架護欄與電桿
+    rail(3.1,"#d7dee6",Math.max(2,H*0.006)); rail(-7.2,"#d7dee6",Math.max(2,H*0.006));
+    var poleGap=45, poff=((pos%poleGap)+poleGap)%poleGap;
+    for(var pz=poleGap-poff+8;pz<300;pz+=poleGap){
+      [-3.0,3.0].forEach(function(px){
+        var base=P(px,pz), topY=horizon-H*0.42*3.2/pz;
+        ctx.strokeStyle="#5a6672"; ctx.lineWidth=Math.max(1,H*0.008*3.2/pz);
+        ctx.beginPath(); ctx.moveTo(base[0],base[1]); ctx.lineTo(base[0],topY); ctx.stroke();
+      });
+    }
+  }
+
+  // 月台（接近目標站或停在目前站）
+  var platStation=null, platZ=0;
+  if(G&&t&&rem<230&&rem>-90){ platStation=t; platZ=rem; }
+  else if(G&&cur&&Math.abs(cur.pos-G.pos)<90){ platStation=cur; platZ=cur.pos-G.pos; }
+  else if(!G){ platStation={name:"美麗島",en:"Formosa Boulevard",code:"R10",type:"u",platform:"i",waiting:makeWaitingCache}; platZ=38; }
+  if(platStation) drawPlatform(platStation,platZ,P,f,horizon,W,H,now,elevated);
+
+  // 對向列車
+  if(G&&G.passTrain) drawPassTrain(G.passTrain.z,P,f,horizon,H);
+
+  // 停車標誌（S 牌）在目標站
+  if(G&&t&&rem<200&&rem>-80){
+    var sp=P(-2.3,Math.max(rem,3));
+    var ss=Math.max(8,H*0.16*3.2/Math.max(rem,6));
+    ctx.fillStyle="#fff"; ctx.strokeStyle="#111"; ctx.lineWidth=2;
+    ctx.fillRect(sp[0]-ss/2,sp[1]-ss*1.7,ss,ss);
+    ctx.strokeRect(sp[0]-ss/2,sp[1]-ss*1.7,ss,ss);
+    ctx.fillStyle="#e60012"; ctx.font="900 "+ss*0.8+"px sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("S",sp[0],sp[1]-ss*1.18);
+  }
+
+  // 駕駛艙框
+  ctx.fillStyle="#0d1117";
+  ctx.fillRect(0,0,W,H*0.055);                       // 上框
+  ctx.beginPath();                                    // 左柱
+  ctx.moveTo(0,0); ctx.lineTo(W*0.075,0); ctx.lineTo(W*0.028,H); ctx.lineTo(0,H); ctx.closePath(); ctx.fill();
+  ctx.beginPath();                                    // 右柱
+  ctx.moveTo(W,0); ctx.lineTo(W*0.925,0); ctx.lineTo(W*0.972,H); ctx.lineTo(W,H); ctx.closePath(); ctx.fill();
+  ctx.beginPath();                                    // 儀表台
+  ctx.moveTo(0,H); ctx.lineTo(0,H*0.94); ctx.quadraticCurveTo(W/2,H*0.875,W,H*0.94); ctx.lineTo(W,H); ctx.closePath();
+  ctx.fillStyle="#11161e"; ctx.fill();
+  ctx.strokeStyle="#2a3342"; ctx.lineWidth=2; ctx.stroke();
+  // 目的地顯示
+  var destTxt=G?("往 "+G.trip[G.trip.length-1].name):"高雄捷運模擬器";
+  ctx.fillStyle="#ffb300"; ctx.font="700 "+Math.max(13,H*0.036)+"px 'Noto Sans TC',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(destTxt,W/2,H*0.028);
+  // 雨刷
+  ctx.strokeStyle="rgba(20,26,34,0.85)"; ctx.lineWidth=Math.max(2,H*0.006);
+  ctx.beginPath(); ctx.moveTo(W*0.30,H*0.93); ctx.lineTo(W*0.40,H*0.60); ctx.stroke();
+}
+var makeWaitingCache=null;
+function drawPlatform(st,zc,P,f,horizon,W,H,now,elevated){
+  var zNear=Math.max(zc-75,3), zFar=zc+75;
+  if(zFar<3) return;
+  // 月台只在開門側（島式=左側、側式=右側；右側行車）
+  var platSign=(st.platform==="s")?1:-1;
+  [platSign].forEach(function(side){
+    var xIn=2.05*side, xOut=6.4*side;
+    var p1=P(xIn,zNear),p2=P(xOut,zNear),p3=P(xOut,Math.max(zFar,4)),p4=P(xIn,Math.max(zFar,4));
+    ctx.fillStyle=elevated?"#c9cfd4":"#3a4350";
+    ctx.beginPath(); ctx.moveTo(p1[0],p1[1]-H*0.028*3.2/zNear);
+    ctx.lineTo(p2[0],p2[1]-H*0.028*3.2/zNear);
+    ctx.lineTo(p3[0],p3[1]-H*0.028*3.2/Math.max(zFar,4));
+    ctx.lineTo(p4[0],p4[1]-H*0.028*3.2/Math.max(zFar,4));
+    ctx.closePath(); ctx.fill();
+    // 黃色警戒線
+    var y1=P(2.45*side,zNear),y2=P(2.45*side,Math.max(zFar,4));
+    ctx.strokeStyle="#ffd23f"; ctx.lineWidth=Math.max(2,H*0.01*3.2/zNear);
+    ctx.beginPath(); ctx.moveTo(y1[0],y1[1]-H*0.028*3.2/zNear); ctx.lineTo(y2[0],y2[1]-H*0.028*3.2/Math.max(zFar,4)); ctx.stroke();
+    // 地下站月台門（半高/全高屏蔽門示意）
+    if(st.type==="u"){
+      for(var dz=zNear;dz<Math.min(zFar,170);dz+=6){
+        var d1=P(2.08*side,Math.max(dz,3.2)), d2=P(2.08*side,dz+5.4);
+        var top1=horizon-H*0.34*3.2/Math.max(dz,3.2), top2=horizon-H*0.34*3.2/(dz+5.4);
+        ctx.fillStyle="rgba(150,190,215,0.35)";
+        ctx.beginPath();
+        ctx.moveTo(d1[0],d1[1]-H*0.028*3.2/Math.max(dz,3.2));
+        ctx.lineTo(d2[0],d2[1]-H*0.028*3.2/(dz+5.4));
+        ctx.lineTo(d2[0],top2); ctx.lineTo(d1[0],top1);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle="rgba(210,225,238,0.8)"; ctx.lineWidth=Math.max(1,H*0.004);
+        ctx.beginPath(); ctx.moveTo(d1[0],top1); ctx.lineTo(d2[0],top2); ctx.stroke();
+      }
+    }
+    // 月台牆面/柱子
+    if(!elevated){
+      var w1=P(xOut,zNear),w2=P(xOut,Math.max(zFar,4));
+      ctx.strokeStyle="#55627400";
+      ctx.fillStyle="#2b333f";
+      ctx.beginPath();
+      ctx.moveTo(w1[0],w1[1]); ctx.lineTo(w2[0],w2[1]);
+      ctx.lineTo(w2[0],horizon-H*0.55*3.2/Math.max(zFar,4));
+      ctx.lineTo(w1[0],horizon-H*0.55*3.2/zNear);
+      ctx.closePath(); ctx.fill();
+    }
+  });
+  // 站名牌
+  var signZ=zc+14;
+  if(signZ>4&&signZ<240){
+    var sp=P(4.1*platSign,signZ);
+    var sw=Math.min(W*0.34, 3.4*f/signZ), sh=sw*0.30;
+    var sy=horizon-H*0.52*3.2/signZ;
+    ctx.strokeStyle="#78879a"; ctx.lineWidth=Math.max(2,H*0.01*3.2/signZ);
+    ctx.beginPath(); ctx.moveTo(sp[0],sp[1]); ctx.lineTo(sp[0],sy+sh); ctx.stroke();
+    ctx.fillStyle="#10151d"; ctx.strokeStyle=LINES[G?G.line:setupLine].color; ctx.lineWidth=Math.max(2,sh*0.06);
+    roundRect(sp[0]-sw/2,sy,sw,sh,sh*0.14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+sh*0.44+"px 'Noto Sans TC',sans-serif";
+    ctx.fillText((st.code?st.code+" ":"")+st.name,sp[0],sy+sh*0.36);
+    if(st.en){ ctx.font="700 "+sh*0.26+"px sans-serif"; ctx.fillStyle="#ffd9a0";
+      ctx.fillText(st.en,sp[0],sy+sh*0.74); }
+  }
+  // 候車乘客
+  var waiting=st.waiting||[];
+  var exchangeProg=0;
+  if(G&&G.doorsOpen&&!G.exchangeDone) exchangeProg=1-Math.max(0,G.exchange)/10;
+  waiting.forEach(function(p,i){
+    var pz=zc+p.off;
+    if(pz<4||pz>190) return;
+    var moveX=0;
+    if(G&&G.doorsOpen) moveX=-platSign*Math.min(1,exchangeProg*1.6)*1.1;
+    var px=(3.3+((i*29)%13)/10)*platSign+moveX;
+    var base=P(px,pz);
+    var platY=base[1]-H*0.028*3.2/pz;
+    var ph=H*0.52*3.2/pz; // 身高
+    if(ph<3) return;
+    var bob=Math.sin(now/480+p.ph)*ph*0.012;
+    // 身體
+    ctx.fillStyle="hsl("+p.hue+",55%,52%)";
+    roundRect(base[0]-ph*0.13,platY-ph*0.78+bob,ph*0.26,ph*0.52,ph*0.09); ctx.fill();
+    // 頭
+    ctx.fillStyle="#f2c9a0";
+    ctx.beginPath(); ctx.arc(base[0],platY-ph*0.88+bob,ph*0.11,0,6.29); ctx.fill();
+    // 腿
+    ctx.strokeStyle="#2c3542"; ctx.lineWidth=Math.max(1.4,ph*0.07);
+    ctx.beginPath();
+    ctx.moveTo(base[0]-ph*0.06,platY-ph*0.28+bob); ctx.lineTo(base[0]-ph*0.07,platY);
+    ctx.moveTo(base[0]+ph*0.06,platY-ph*0.28+bob); ctx.lineTo(base[0]+ph*0.07,platY);
+    ctx.stroke();
+  });
+}
+function drawPassTrain(z,P,f,horizon,H){
+  if(z<-80) return;
+  var zFront=Math.max(z,3), zBack=z+68;
+  var xL=-6.1,xR=-3.0;
+  var pFL=P(xL,zFront),pFR=P(xR,zFront),pBR=P(xR,Math.max(zBack,4)),pBL=P(xL,Math.max(zBack,4));
+  var topF=horizon-H*0.78*3.2/zFront, topB=horizon-H*0.78*3.2/Math.max(zBack,4);
+  // 車身側面
+  ctx.fillStyle="#dfe6ee";
+  ctx.beginPath();
+  ctx.moveTo(pFR[0],pFR[1]); ctx.lineTo(pBR[0],pBR[1]); ctx.lineTo(pBR[0],topB); ctx.lineTo(pFR[0],topF);
+  ctx.closePath(); ctx.fill();
+  // 線色帶
+  ctx.fillStyle=LINES[G.line].color;
+  var bandF=horizon-H*0.30*3.2/zFront, bandB=horizon-H*0.30*3.2/Math.max(zBack,4);
+  ctx.beginPath();
+  ctx.moveTo(pFR[0],bandF); ctx.lineTo(pBR[0],bandB);
+  ctx.lineTo(pBR[0],bandB+H*0.10*3.2/Math.max(zBack,4)); ctx.lineTo(pFR[0],bandF+H*0.10*3.2/zFront);
+  ctx.closePath(); ctx.fill();
+  // 車窗帶
+  ctx.fillStyle="#22303f";
+  var winF=horizon-H*0.66*3.2/zFront, winB=horizon-H*0.66*3.2/Math.max(zBack,4);
+  ctx.beginPath();
+  ctx.moveTo(pFR[0],winF); ctx.lineTo(pBR[0],winB);
+  ctx.lineTo(pBR[0],winB+H*0.20*3.2/Math.max(zBack,4)); ctx.lineTo(pFR[0],winF+H*0.20*3.2/zFront);
+  ctx.closePath(); ctx.fill();
+  // 車頭
+  if(z>2){
+    ctx.fillStyle="#eef2f7";
+    ctx.beginPath();
+    ctx.moveTo(pFL[0],pFL[1]); ctx.lineTo(pFR[0],pFR[1]); ctx.lineTo(pFR[0],topF); ctx.lineTo(pFL[0],topF);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#22303f";
+    var ww=(pFR[0]-pFL[0])*0.72;
+    roundRect(pFL[0]+(pFR[0]-pFL[0])*0.14, topF+(pFL[1]-topF)*0.14, ww, (pFL[1]-topF)*0.34, 6); ctx.fill();
+    ctx.fillStyle="#fff6c9";
+    [0.22,0.78].forEach(function(fr){
+      ctx.beginPath();
+      ctx.arc(pFL[0]+(pFR[0]-pFL[0])*fr, pFL[1]-(pFL[1]-topF)*0.18, Math.max(2,H*0.03*3.2/zFront),0,6.29);
+      ctx.fill();
+    });
+  }
+}
+function roundRect(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+/* ============ 復刻完整度清單 ============ */
+var FIDELITY=[
+ ["路線與站序","紅線 25 站、橘線 14 站，含 2024 更名站名",100],
+ ["站碼 / 中英站名","R3–RK1、O1–OT1 與英文站名全數建檔",100],
+ ["站間距離與行車時間","真實累計公里（紅線至 29.72km、橘線至 13.06km）；表定時間依距離與速限推算，可選真實站距",95],
+ ["站型 / 月台形式 / 開門側","地下・高架・平面、島式・側式、右側行車開門側；R24 公開來源不一致，採平面島式",90],
+ ["轉乘資訊","美麗島紅橘轉乘、左營高鐵/台鐵、高雄車站・橋頭・岡山台鐵、凱旋・凹子底・哈瑪星輕軌",100],
+ ["駕駛台操作與聯鎖","P1–P4/B1–B4 主控手柄、惰行、車門聯鎖、行進中禁開門、退行對準",95],
+ ["列車性能與 ATP","營運 80km/h、加速/常用煞車 1.0m/s²、緊急 1.3m/s²、急衝率限制、ATP 減速曲線監督與介入",92],
+ ["停車對位與準點","S 停車標、對位誤差（公尺）、進站建議速度、早晚點判定、終點折返",92],
+ ["車內資訊顯示","PIDS 中英輪播、下一站/轉乘/終點、開門側提示",90],
+ ["廣播觸發時機（文字）","發車預告、進站、到站、轉乘加播、終點、關門警示；四語順序預留事件點",85],
+ ["非語音音效","車門警示、牽引/風聲隨速度、軌道接縫、煞車尖嘯、警笛、ATP 警示（程式合成）",88],
+ ["駕駛艙景觀","地下隧道/高架/平面切換、月台門、站名牌（中英）、路線色帶、對向列車",86],
+ ["真人語音廣播","待加入（使用者將提供 mp3 拆解後匯入），不計入本次完成率",null]
+];
+function renderFidelity(){
+  var scored=FIDELITY.filter(function(f){return f[2]!==null});
+  var avg=scored.reduce(function(a,f){return a+f[2]},0)/scored.length;
+  $("fidOverall").textContent=avg.toFixed(1)+"%";
+  $("fidList").innerHTML=FIDELITY.map(function(f){
+    var pending=f[2]===null;
+    return '<div class="fid-row'+(pending?" pending":"")+'"><div class="fname">'+f[0]+
+      "<small>"+f[1]+"</small></div>"+
+      '<div class="fid-bar"><i style="width:'+(pending?0:f[2])+'%"></i></div>'+
+      '<div class="fpct">'+(pending?"待加入":f[2]+"%")+"</div></div>";
+  }).join("");
+  $("fidNote").textContent="資料來源：交通部運輸資料流通服務平臺公開累計公里、公開車站/列車性能資料（營運速度 80km/h、加減速度、急衝率）。推算項目：表定行車/停站時間、ATP 曲線寬容值、R24 站型。視覺為原創繪製重現功能版式與紅/橘識別色，未使用官方 logo 或照片；語音不使用 AI 合成。";
+}
+
+/* ============ 主迴圈 ============ */
+var lastTs=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05,(ts-lastTs)/1000||0.016);
+  lastTs=ts;
+  step(dt);
+  drawScene(ts);
+}
+/* 初始化 */
+makeWaitingCache=makeWaiting();
+fillSelects("R10","R16");
+renderFidelity();
+renderNotch();
+resizeCanvas();
+setTimeout(resizeCanvas,60);
+updateHUD();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
