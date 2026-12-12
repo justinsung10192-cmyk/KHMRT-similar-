@@ -58,7 +58,7 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 #speedChip .sp small{font-size:.72rem;color:var(--muted)}
 #speedChip .sub{font-size:.72rem;color:var(--muted);font-weight:700;margin-top:3px;font-family:var(--mono)}
 #speedChip .sub .late{color:var(--danger)} #speedChip .sub .early{color:var(--green)}
-#limitSign{width:58px;height:58px;flex:none;border-radius:50%;background:#fff;color:#111;border:7px solid var(--red);
+#limitSign{width:58px;height:58px;justify-self:end;flex:none;border-radius:50%;background:#fff;color:#111;border:7px solid var(--red);
   display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:1.18rem;line-height:1;text-align:center}
 #limitSign small{font-size:.5rem}
 #limitSign.over{background:#ffe1e1;box-shadow:0 0 20px #ff4757}
@@ -119,7 +119,7 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 #deckSide .deckbtn{min-height:0;flex:1;padding:5px 12px;font-size:.86rem}
 
 /* ---------- start overlay ---------- */
-#setupPanel{position:fixed;z-index:20;left:18px;top:50%;transform:translateY(-50%);width:min(370px,calc(100vw - 24px));
+#setupPanel{position:fixed;z-index:20;left:18px;top:50%;transform:translateY(-50%);width:min(414px,calc(100vw - 24px));
   background:var(--glass2);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(12px);
   box-shadow:0 18px 50px rgba(0,0,0,.5);max-height:calc(100dvh - 24px);overflow:auto}
 #setupPanel h1{margin:0;font-size:1.45rem;font-weight:900;letter-spacing:.01em}
@@ -132,13 +132,15 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 .selrow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
 .selrow label,.scale-row label{font-size:.74rem;color:var(--muted);font-weight:700;display:block}
 .selrow select,.scale-row select{width:100%;margin-top:4px;background:#1b222e;color:var(--ink);border:1px solid var(--line);
-  border-radius:10px;padding:11px 8px;min-height:48px;font-weight:700}
-.swapbtn{background:#1b222e;border:1px solid var(--line);border-radius:10px;width:46px;height:48px;font-size:1.1rem}
+  border-radius:10px;padding:11px 4px;min-height:48px;font-weight:700;font-size:.8rem;letter-spacing:0}
+.swapbtn{background:#1b222e;border:1px solid var(--line);border-radius:10px;width:40px;height:48px;font-size:1.1rem}
 .scale-row{margin-top:11px}
 .presets{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
 .preset{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 12px;
   font-weight:700;min-height:40px;font-size:.85rem}
 .preset:active{border-color:var(--accent)}
+.preset.sel{border-color:var(--accent);background:rgba(255,255,255,.14);color:#fff}
+.startbtn.ready{outline:3px solid rgba(255,210,63,.85);outline-offset:2px}
 .startbtn{width:100%;background:var(--accent);color:#fff;border:0;border-radius:14px;padding:16px;
   font-size:1.14rem;font-weight:900;min-height:58px;box-shadow:0 8px 26px rgba(0,0,0,.4)}
 .startbtn:active{filter:brightness(1.2)}
@@ -155,8 +157,11 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 #drawer.open{transform:none}
 #drawer h2{margin:20px 0 9px;font-size:1.02rem;font-weight:900}
 #drawer h2:first-of-type{margin-top:6px}
-#drawerHead{display:flex;align-items:center;justify-content:space-between}
+#drawerHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;
+  background:rgba(13,18,26,.98);margin:-18px -18px 10px;padding:calc(12px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 12px 18px;
+  border-bottom:1px solid var(--line)}
 #drawerHead b{font-size:1.1rem}
+#btnDrawerClose{min-width:96px;min-height:46px;flex:none}
 #drawer .note{color:var(--muted);font-size:.85rem;line-height:1.7}
 #drawer ol{margin:6px 0;padding-left:1.3em;color:var(--muted);line-height:1.75;font-size:.9rem}
 #drawer ol b{color:var(--ink)}
@@ -212,7 +217,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 .bbar{height:10px;background:#0d1117;border-radius:5px;overflow:hidden}
 .bbar i{display:block;height:100%;background:var(--accent);border-radius:5px}
 .brow .bv{font-family:var(--mono);text-align:right}
-.sheet .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.sheet .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;position:sticky;bottom:-14px;background:#151a22;padding:10px 0 2px}
 .sheet .row2 button{min-height:54px;border-radius:13px;font-weight:900;font-size:.98rem;
   border:1px solid var(--line);background:#1b222e}
 .sheet .row2 .primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -285,7 +290,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
   #notchBox{flex:1;max-width:340px;min-width:150px}
   #deckSide{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   #deckSide .deckbtn{min-height:46px;padding:4px 8px;font-size:.8rem;white-space:nowrap}
-  #setupPanel{left:calc(12px + env(safe-area-inset-left,0px));width:min(660px,74vw);
+  #setupPanel{left:calc(12px + env(safe-area-inset-left,0px));width:min(720px,calc(100vw - 24px));
     max-height:calc(100dvh - 14px);padding:12px 16px;display:grid;
     grid-template-columns:1.05fr .95fr;column-gap:16px;row-gap:8px;align-items:start}
   #setupPanel h1{grid-column:1/-1}
@@ -332,11 +337,11 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
    整個操作列高度＋間隔，兩者永遠不重疊。抽屜/對話框開啟時底層 UI 隱藏。 */
 :root{--hudL:300px;--hudR:252px}
 #hudLeft{width:var(--hudL);max-width:var(--hudL)}
-#hudRight{width:var(--hudR);flex-wrap:wrap;gap:6px}
+#hudRight{width:var(--hudR);display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:7px;align-items:start}
 #speedChip{flex:1 1 0;min-width:0}
-#hudBtns{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#hudBtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #hudBtns .iconbtn{min-height:40px;padding:5px 3px;font-size:.8rem;white-space:nowrap}
-#announceBar{left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
+#announceBar{top:calc(78px + env(safe-area-inset-top,0px));left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
   right:calc(22px + env(safe-area-inset-right,0px) + var(--hudR));
   transform:none;width:auto;max-width:none}
 #announce{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -346,17 +351,17 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 #pidsDoor{flex:none;margin-left:0}
 #warnBox{left:calc(22px + env(safe-area-inset-left,0px) + var(--hudL));
   right:calc(22px + env(safe-area-inset-right,0px) + var(--hudR));
-  transform:none;top:calc(118px + env(safe-area-inset-top,0px));text-align:center}
+  transform:none;top:calc(172px + env(safe-area-inset-top,0px));text-align:center}
 #warnBox span{display:inline-block;max-width:100%;white-space:normal;line-height:1.35}
-#gauge{bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#gauge{bottom:calc(136px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #deckSide{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#deckSide .deckbtn{min-height:42px;padding:4px 9px;font-size:.84rem;white-space:nowrap}
+#deckSide .deckbtn{min-height:46px;padding:5px 10px;font-size:.86rem;white-space:nowrap}
 #notchBox{min-width:min(260px,34vw)}
 #btnDoor{min-width:64px}
 #drawer{visibility:hidden;transition:transform .28s ease,visibility 0s linear .28s;
-  padding-top:calc(16px + env(safe-area-inset-top,0px));
-  padding-right:calc(18px + env(safe-area-inset-right,0px))}
+  padding-top:18px;padding-right:18px}
 #drawer.open{visibility:visible;transition:transform .28s ease}
+body.overlay-open #hudLeft,body.overlay-open #hudRight,body.overlay-open #announceBar,body.overlay-open #warnBox,body.overlay-open #gauge,body.overlay-open #deck,body.overlay-open #setupPanel,body.overlay-open #rotateHint{visibility:hidden}
 body:has(#drawer.open) #hudLeft,body:has(#drawer.open) #hudRight,
 body:has(#drawer.open) #announceBar,body:has(#drawer.open) #warnBox,
 body:has(#drawer.open) #gauge,body:has(#drawer.open) #deck,
@@ -409,14 +414,14 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
   #hudBtns .iconbtn{min-height:40px!important;padding:5px 3px!important;font-size:.78rem!important}
   #announceBar{left:calc(18px + env(safe-area-inset-left,0px) + var(--hudL));
     right:calc(18px + env(safe-area-inset-right,0px) + var(--hudR));
-    top:calc(6px + env(safe-area-inset-top,0px))}
+    top:calc(58px + env(safe-area-inset-top,0px))}
   #announce{font-size:.85rem;padding:5px 12px;border-radius:14px}
   #pids{font-size:.78rem;padding:3px 10px}
   #warnBox{left:calc(18px + env(safe-area-inset-left,0px) + var(--hudL));
     right:calc(18px + env(safe-area-inset-right,0px) + var(--hudR));
-    top:calc(100px + env(safe-area-inset-top,0px))}
+    top:calc(146px + env(safe-area-inset-top,0px))}
   #gauge{left:calc(8px + env(safe-area-inset-left,0px));right:auto;width:252px;
-    bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #deck{flex-wrap:nowrap;gap:7px;padding:7px 8px;
     bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .deckbtn{min-height:60px}
@@ -424,7 +429,7 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
   #btnDoor{min-width:62px}
   #notchBox{flex:1;min-width:140px;max-width:320px}
   #deckSide{display:grid;width:auto;grid-template-columns:1fr 1fr}
-  #deckSide .deckbtn{min-height:38px;padding:3px 8px;font-size:.8rem}
+  #deckSide .deckbtn{min-height:44px;padding:4px 8px;font-size:.82rem}
   #setupPanel{width:min(660px,calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
     max-height:calc(100dvh - 16px)}
   .modal{padding:10px calc(10px + env(safe-area-inset-right,0px))
@@ -630,8 +635,8 @@ body:has(#glFallback.show) #setupPanel,body:has(#glFallback.show) #rotateHint{vi
 <div class="modal" id="fsHelpModal" role="dialog" aria-modal="true" aria-labelledby="fsHelpTitle">
   <div class="sheet" style="text-align:left">
     <h2 id="fsHelpTitle" style="text-align:center">全螢幕橫式遊玩</h2>
-    <div class="sub" style="text-align:center">此瀏覽器不支援網頁全螢幕（iPhone Safari 常見），無法直接進入全螢幕。</div>
-    <ol style="color:var(--muted);line-height:1.9;font-size:.95rem;margin:0 0 16px;padding-left:1.4em">
+    <div class="sub" id="fsHelpSub" style="text-align:center">此瀏覽器不支援網頁全螢幕（iPhone Safari 常見），無法直接進入全螢幕。</div>
+    <ol id="fsHelpSteps" style="color:var(--muted);line-height:1.9;font-size:.95rem;margin:0 0 16px;padding-left:1.4em">
       <li>點瀏覽器下方<b style="color:var(--ink)">分享</b>按鈕</li>
       <li>選<b style="color:var(--ink)">加入主畫面</b></li>
       <li>從主畫面圖示開啟，將以全螢幕啟動；再把手機轉為橫式</li>
@@ -811,27 +816,40 @@ function stationByCode(code){
 }
 $("tabRed").onclick=function(){setupLine="red";fillSelects("R10","R16")};
 $("tabOrange").onclick=function(){setupLine="orange";fillSelects("O1","O13")};
-$("selFrom").onchange=updateLineUI;
-$("selTo").onchange=updateLineUI;
+function clearPresetSel(){document.querySelectorAll(".preset").forEach(function(x){x.classList.remove("sel")});$("btnStart").classList.remove("ready");}
+$("selFrom").onchange=function(){clearPresetSel();updateLineUI();};
+$("selTo").onchange=function(){clearPresetSel();updateLineUI();};
 $("btnSwap").onclick=function(){
   var a=$("selFrom").value; $("selFrom").value=$("selTo").value; $("selTo").value=a; updateLineUI();
 };
 PRESETS.forEach(function(p){
   var b=document.createElement("button");
   b.type="button"; b.className="preset"; b.textContent=p.label;
-  b.onclick=function(){ setupLine=p.line; fillSelects(p.from,p.to); startTrip(); };
+  b.onclick=function(){
+    setupLine=p.line; fillSelects(p.from,p.to);
+    // 快速路線只填入設定並重置視點/時間/天氣為預設，讓使用者確認後再按開始
+    setViewMode("cab"); envTime="day"; envWeather="sunny";
+    $("timeSel").value="day"; $("weatherSel").value="sunny";
+    document.querySelectorAll(".preset").forEach(function(x){x.classList.remove("sel")});
+    b.classList.add("sel");
+    $("btnStart").classList.add("ready");
+    announce("已填入「"+p.label+"」，視點/時間/天氣已重置為預設，確認後按開始駕駛");
+    vibrate(15);
+  };
   $("presets").appendChild(b);
 });
 
 /* ============ 抽屜 ============ */
 var drawerAutoPaused=false;
+function syncOverlay(){ document.body.classList.toggle("overlay-open",
+  $("drawer").classList.contains("open")||document.querySelector(".modal.show")!==null); }
 function openDrawer(about){
-  var d=$("drawer"); d.classList.add("open"); d.removeAttribute("inert"); d.setAttribute("aria-hidden","false");
+  var d=$("drawer"); d.classList.add("open"); syncOverlay(); d.removeAttribute("inert"); d.setAttribute("aria-hidden","false");
   if(G&&!G.finished&&!G.paused){ drawerAutoPaused=true; setPaused(true); }
   if(about) setTimeout(function(){ $("aboutHead").scrollIntoView({behavior:"smooth"}); },60);
 }
 function closeDrawer(){
-  var d=$("drawer"); d.classList.remove("open"); d.setAttribute("inert",""); d.setAttribute("aria-hidden","true");
+  var d=$("drawer"); d.classList.remove("open"); setTimeout(syncOverlay,0); d.setAttribute("inert",""); d.setAttribute("aria-hidden","true");
   if(drawerAutoPaused){ drawerAutoPaused=false; if(G&&!G.finished){ setPaused(false); announce("繼續駕駛"); } }
 }
 $("btnInfo").onclick=function(){
@@ -852,6 +870,7 @@ function startTrip(){
     return;
   }
   initAudio();
+  $("btnStart").classList.remove("ready");
   var L=LINES[setupLine], st=L.stations;
   var iFrom=st.findIndex(function(s){return s[0]===fromCode});
   var iTo=st.findIndex(function(s){return s[0]===toCode});
@@ -918,7 +937,7 @@ function startTrip(){
 function makeWaiting(){
   var arr=[], n=rand(11,15), doorZ=TRAIN_DOORS.slice(0,6);
   for(var i=0;i<n;i++) arr.push({off:doorZ[i%6]+rand(-3.5,3.5),
-    hue:rand(0,360),ph:Math.random()*6.28,h:0.92+Math.random()*0.16,
+    hue:rand(0,360),ph:Math.random()*6.28,h:0.94+Math.random()*0.1,
     bag:Math.random()<0.55,hat:Math.random()<0.25,seated:Math.random()<0.18});
   return arr;
 }
@@ -1082,7 +1101,7 @@ function serveStation(t){
   renderRouteStrip();
 }
 $("btnDoor").onclick=toggleDoors;
-$("btnHorn").onclick=function(){ initAudio(); sndHorn(); vibrate(20); if(G&&!G.finished) log("警笛","嗶——",""); };
+$("btnHorn").onclick=function(){ if(!G||G.finished){deny("尚未發車，請先開始駕駛");return;} if(G.paused){deny("已暫停，按右上 ▶ 繼續後再按警笛");return;} initAudio(); sndHorn(); vibrate(20); announce("警笛 嗶——"); log("警笛","嗶——",""); };
 $("btnEmg").onclick=function(){ emergencyBrake(true); };
 function emergencyBrake(manual){
   if(manual&&(!G||G.finished)){ deny("尚未發車，請先開始駕駛"); return; }
@@ -1129,15 +1148,16 @@ $("btnMute").onclick=function(){
   $("btnMute").textContent=muted?"🔇 靜音":"🔊 音效";
   $("btnMute").setAttribute("aria-pressed",muted?"true":"false");
   if(masterGain) masterGain.gain.value=muted?0:0.9;
+  announce(muted?"音效已靜音":"音效已開啟");
 };
 $("btnStart").onclick=startTrip;
 $("btnMenu").onclick=toMenu;
-$("btnChangeRoute").onclick=function(){ $("finishModal").classList.remove("show"); toMenu(); };
-$("btnAgain").onclick=function(){ $("finishModal").classList.remove("show"); startTrip(); };
+$("btnChangeRoute").onclick=function(){ $("finishModal").classList.remove("show"); syncOverlay(); toMenu(); };
+$("btnAgain").onclick=function(){ $("finishModal").classList.remove("show"); syncOverlay(); startTrip(); };
 $("btnTurnback").onclick=function(){
   var a=$("selFrom").value; $("selFrom").value=$("selTo").value; $("selTo").value=a;
   updateLineUI();
-  $("finishModal").classList.remove("show");
+  $("finishModal").classList.remove("show"); syncOverlay();
   startTrip();
   log("終點折返","駕駛方向切換，往 "+G.trip[G.trip.length-1].name+" 發車","good");
 };
@@ -1170,7 +1190,7 @@ document.addEventListener("keydown",function(e){
     return;
   }
   initAudio();
-  if(G.paused && k!=="p" && k!=="m" && k!=="c") return;
+  if(G.paused && k!=="p" && k!=="m" && k!=="c"){ deny("已暫停，按 P 或右上 ▶ 繼續後再操作"); return; }
   if(k==="w"||k==="arrowup") setNotch(G.notch+1);
   else if(k==="s"||k==="arrowdown") setNotch(G.notch-1);
   else if(k==="d") toggleDoors();
@@ -1435,7 +1455,7 @@ function step(dt){
   }
   G.passTimer-=dt;
   if(!G.passTrain && G.passTimer<=0){
-    G.passTrain={z:320,speed:16+Math.random()*8};
+    G.passTrain={z:430,speed:16+Math.random()*8};
     G.passTimer=rand(35,60);
   }
   if(G.passTrain){
@@ -1577,7 +1597,7 @@ function finishTrip(overshot){
   sndChime(); setTimeout(sndChime,450);
   if(engineGain&&AC) engineGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
   if(noiseGain&&AC) noiseGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
-  $("finishModal").classList.add("show");
+  $("finishModal").classList.add("show"); syncOverlay();
 }
 
 /* ============ 復刻完整度清單 ============ */
@@ -1851,14 +1871,20 @@ function init3D(){
   [ringPillars,ringBeams,wallLamps].forEach(function(m){
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); tunnelGroup.add(m);
   });
+  var tunnelStationPos=null;
   function updateTunnel(pos){
     var off=((pos%ringSpacing)+ringSpacing)%ringSpacing;
     for(var i=0;i<RING_N;i++){
       var z=10-i*ringSpacing+off;
+      var worldZ=pos-z;
+      var nearStation=tunnelStationPos!==null&&Math.abs(worldZ-tunnelStationPos)<62;
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
       dummy.position.set(-8.35,2.75,z); dummy.updateMatrix(); ringPillars.setMatrixAt(i*2,dummy.matrix);
       dummy.position.set(5.15,2.75,z); dummy.updateMatrix(); ringPillars.setMatrixAt(i*2+1,dummy.matrix);
-      dummy.position.set(-1.6,5.62,z); dummy.updateMatrix(); ringBeams.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(-1.6,5.62,z);
+      if(nearStation) dummy.scale.set(0.001,0.001,0.001);
+      dummy.updateMatrix(); ringBeams.setMatrixAt(i,dummy.matrix);
+      dummy.scale.set(1,1,1);
       dummy.position.set(-8.5,3.9,z-ringSpacing/2); dummy.updateMatrix(); wallLamps.setMatrixAt(i*2,dummy.matrix);
       dummy.position.set(5.3,3.9,z-ringSpacing/2); dummy.updateMatrix(); wallLamps.setMatrixAt(i*2+1,dummy.matrix);
     }
@@ -1883,7 +1909,16 @@ function init3D(){
 
   /* ---- 戶外（高架/平面）：天空地面、橋梁、建築、車流、樹木 ---- */
   var outdoorGroup=new THREE.Group(); scene.add(outdoorGroup);
-  var groundMat=std(0x6f7f6a,1,0);
+  var groundTex=canvasTex(512,512,function(g,w,h){
+    g.fillStyle="#77826f"; g.fillRect(0,0,w,h);
+    g.fillStyle="#8a927f"; g.fillRect(24,24,w-48,h-48);
+    g.fillStyle="#3c4046"; g.fillRect(0,0,w,26); g.fillRect(0,0,26,h);
+    g.fillStyle="#f5f5f5";
+    for(var dx=10;dx<w;dx+=64) g.fillRect(dx,11,34,4);
+    for(var dy=10;dy<h;dy+=64) g.fillRect(11,dy,4,34);
+    g.fillStyle="#c9cdd2"; g.fillRect(26,26,w-52,8); g.fillRect(26,26,8,h-52);
+  },[14,14]);
+  var groundMat=new THREE.MeshLambertMaterial({map:groundTex,roughness:1});
   var ground=new THREE.Mesh(new THREE.PlaneGeometry(760,760),groundMat);
   ground.rotation.x=-Math.PI/2; ground.position.set(0,-9,-260); ground.receiveShadow=true;
   outdoorGroup.add(ground);
@@ -1938,7 +1973,7 @@ function init3D(){
       var seg=startSeg+i;
       var r1=seeded(seg*3+b.side), r2=seeded(seg*7+1), r3=seeded(seg*13+5);
       var hgt=8+r1*24, wid=9+r2*9, dep=9+r3*8;
-      var x=b.side*(22+r2*18);
+      var x=b.side*(36+r2*22);
       b.mesh.scale.set(wid,hgt,dep);
       b.mesh.position.set(x,baseY+hgt/2,-(seg*spacing-pos));
       b.mesh.visible=true;
@@ -2019,14 +2054,14 @@ function init3D(){
   var signals=[];
   function makeSignal(){
     var g=new THREE.Group();
-    cyl(MAT.darkSteel,0.07,3.4,0,1.7,0,g);
-    box(MAT.black,0.44,1.15,0.24,0,3.55,0,g);
+    cyl(MAT.darkSteel,0.06,3.1,0,1.55,0,g);
+    box(MAT.black,0.38,1.0,0.22,0,3.3,0,g);
     var lamps={};
-    [["red",3.92,MAT.redLamp],["amber",3.55,MAT.amberLamp],["green",3.18,MAT.greenLamp]].forEach(function(L){
-      var s=sph(MAT.lampOff,0.13,0,L[1],0.15,g);
+    [["red",3.62,MAT.redLamp],["amber",3.3,MAT.amberLamp],["green",2.98,MAT.greenLamp]].forEach(function(L){
+      var s=sph(MAT.lampOff,0.11,0,L[1],0.14,g);
       lamps[L[0]]={mesh:s,onMat:L[2]};
     });
-    box(MAT.white,0.5,0.34,0.05,0,2.72,0.1,g);
+    box(MAT.white,0.44,0.3,0.05,0,2.55,0.1,g);
     scene.add(g);
     return {group:g,lamps:lamps};
   }
@@ -2054,10 +2089,10 @@ function init3D(){
   var limitSigns=[];
   for(var li=0;li<4;li++){
     var lg=new THREE.Group();
-    cyl(MAT.darkSteel,0.06,2.6,0,1.3,0,lg);
-    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.52,28),
+    cyl(MAT.darkSteel,0.05,2.9,0,1.45,0,lg);
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(0.37,28),
       new THREE.MeshBasicMaterial({map:limitSignTex,transparent:true,side:THREE.DoubleSide}));
-    disc.position.set(0,2.95,0); lg.add(disc);
+    disc.position.set(0,3.15,0); lg.add(disc);
     scene.add(lg); limitSigns.push(lg);
   }
   // S 停車標
@@ -2069,9 +2104,9 @@ function init3D(){
   });
   var stopSign=new THREE.Group();
   cyl(MAT.darkSteel,0.06,2.2,0,1.1,0,stopSign);
-  var stopBoard=new THREE.Mesh(new THREE.PlaneGeometry(0.85,1.06),
+  var stopBoard=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.85),
     new THREE.MeshBasicMaterial({map:stopSignTex,side:THREE.DoubleSide}));
-  stopBoard.position.y=2.05; stopSign.add(stopBoard);
+  stopBoard.position.y=1.85; stopSign.add(stopBoard);
   scene.add(stopSign);
   var stopLine=box(new THREE.MeshLambertMaterial({color:0x113311,emissive:0x2ecc71,emissiveIntensity:1.1}),
     3.4,0.06,0.4,0,0.06,0,scene);
@@ -2138,7 +2173,7 @@ function init3D(){
   var skinTones=[0xf2c9a0,0xe8b48c,0xd99e73,0xc98a5e];
   function makePassenger(p){
     var g=new THREE.Group();
-    var cloth=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(p.hue/360,0.52,0.5),roughness:0.85});
+    var cloth=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL(p.hue/360,0.34,0.46),roughness:0.85});
     var cloth2=new THREE.MeshLambertMaterial({color:new THREE.Color().setHSL((p.hue+140)%360/360,0.35,0.32),roughness:0.9});
     var skin=new THREE.MeshLambertMaterial({color:skinTones[Math.floor(p.hue)%4],roughness:0.65});
     var hair=new THREE.MeshLambertMaterial({color:[0x1c1c22,0x3a2a1c,0x555c66,0x7a4a2b][Math.floor(p.hue/7)%4],roughness:0.9});
@@ -2149,26 +2184,31 @@ function init3D(){
       return pivot;
     }
     if(p.seated){
-      box(cloth,0.42,0.62,0.26,0,0.92,0,g);
-      legL=box(cloth2,0.15,0.15,0.48,-0.12,0.58,0.28,g);
-      legR=box(cloth2,0.15,0.15,0.48,0.12,0.58,0.28,g);
-      box(cloth2,0.38,0.5,0.14,0,0.28,0.5,g);
-      armL=limb(cloth,0.13,0.56,0.15,-0.3,1.18,0.02);
-      armR=limb(cloth,0.13,0.56,0.15,0.3,1.18,0.02);
+      box(cloth,0.4,0.56,0.25,0,0.86,0,g);
+      legL=box(cloth2,0.14,0.14,0.44,-0.11,0.54,0.26,g);
+      legR=box(cloth2,0.14,0.14,0.44,0.11,0.54,0.26,g);
+      box(cloth2,0.13,0.46,0.13,-0.11,0.26,0.46,g);
+      box(cloth2,0.13,0.46,0.13,0.11,0.26,0.46,g);
+      box(MAT.black,0.13,0.07,0.24,-0.11,0.035,0.52,g);
+      box(MAT.black,0.13,0.07,0.24,0.11,0.035,0.52,g);
+      armL=limb(cloth,0.11,0.52,0.13,-0.27,1.1,0.02);
+      armR=limb(cloth,0.11,0.52,0.13,0.27,1.1,0.02);
       armL.rotation.x=-0.5; armR.rotation.x=-0.5;
     }else{
-      box(cloth,0.44,0.68,0.27,0,1.12,0,g);
-      legL=limb(cloth2,0.16,0.82,0.19,-0.12,0.84,0);
-      legR=limb(cloth2,0.16,0.82,0.19,0.12,0.84,0);
-      armL=limb(cloth,0.13,0.62,0.15,-0.31,1.42,0);
-      armR=limb(cloth,0.13,0.62,0.15,0.31,1.42,0);
+      box(cloth,0.42,0.6,0.26,0,1.06,0,g);
+      legL=limb(cloth2,0.15,0.78,0.18,-0.11,0.8,0);
+      legR=limb(cloth2,0.15,0.78,0.18,0.11,0.8,0);
+      box(MAT.black,0.14,0.07,0.25,-0.11,0.035,0.04,g);
+      box(MAT.black,0.14,0.07,0.25,0.11,0.035,0.04,g);
+      armL=limb(cloth,0.11,0.58,0.14,-0.29,1.33,0);
+      armR=limb(cloth,0.11,0.58,0.14,0.29,1.33,0);
     }
-    cyl(skin,0.055,0.12,0,p.seated?1.28:1.5,0,g);
-    sph(skin,0.148,0,p.seated?1.48:1.68,0,g);
-    var hairCap=sph(hair,0.158,0,(p.seated?1.48:1.68)+0.055,-0.028,g);
+    cyl(skin,0.05,0.1,0,p.seated?1.18:1.4,0,g);
+    sph(skin,0.13,0,p.seated?1.36:1.57,0,g);
+    var hairCap=sph(hair,0.138,0,(p.seated?1.36:1.57)+0.045,-0.024,g);
     hairCap.scale.y*=0.62;
-    if(p.hat) cyl(cloth2,0.24,0.06,0,(p.seated?1.48:1.68)+0.12,0,g);
-    if(p.bag) box(cloth2,0.34,0.44,0.16,0,(p.seated?0.95:1.12),-0.24,g);
+    if(p.hat) cyl(cloth2,0.21,0.05,0,(p.seated?1.36:1.57)+0.1,0,g);
+    if(p.bag) box(cloth2,0.32,0.42,0.15,0,(p.seated?0.72:1.06),p.seated?0.3:-0.22,g);
     g.scale.set(p.h,p.h,p.h);
     g.userData={legL:legL,legR:legR,armL:armL,armR:armR,seated:p.seated};
     return g;
@@ -2179,28 +2219,28 @@ function init3D(){
     var lineColor=LINES[lineKey].color;
     var side=doorSideOf(st)==="left"?-1:1; // 月台所在側
     var platEdgeX=side*1.75;
-    var platWidth=st.platform==="i"?2.7:2.9;
+    var platWidth=st.platform==="i"?2.7:(st.type==="u"?3.2:3.8);
     var platCenterX=platEdgeX+side*platWidth/2;
-    var platY=1.06, platLen=138;
+    var platY=1.06, platLen=104, platZ=26; // 月台中心對齊車門群（4.9–60.7），前方只留 26m，不再遠距就貼到列車旁
     var underground=st.type==="u", elevated=st.type==="e";
     // 月台本體與地面
-    var plat=box(MAT.platform,platWidth,0.18,platLen,platCenterX,platY-0.09,0,g);
+    var plat=box(MAT.platform,platWidth,0.18,platLen,platCenterX,platY-0.09,platZ,g);
     plat.receiveShadow=true;
-    box(MAT.platformSide,platWidth,1.75,platLen,platCenterX,platY-1.05,0,g);
+    box(MAT.platformSide,platWidth,1.75,platLen,platCenterX,platY-1.05,platZ,g);
     // 黃色警戒線 + 導盲磚
-    box(MAT.yellow,0.16,0.025,platLen,platEdgeX+side*0.42,platY+0.012,0,g);
-    box(std(0xd9b23a,0.85,0),0.34,0.02,platLen,platEdgeX+side*0.78,platY+0.01,0,g);
+    box(MAT.yellow,0.12,0.025,platLen,platEdgeX+side*0.42,platY+0.012,platZ,g);
+    box(std(0xb3a37e,0.9,0),0.3,0.02,platLen,platEdgeX+side*0.8,platY+0.01,platZ,g);
     // 月台邊緣線色帶
     var stripeMat=new THREE.MeshLambertMaterial({color:new THREE.Color(lineColor),roughness:0.6});
-    box(stripeMat,0.1,0.5,platLen,platEdgeX-side*0.02,platY-0.32,0,g);
+    box(stripeMat,0.1,0.5,platLen,platEdgeX-side*0.02,platY-0.32,platZ,g);
     // 島式月台另一側即對向軌道邊；側式對向月台在對向列車後方，不另建浮空月台
     // 月台門（地下全高/半高屏蔽門；高架半高）
-    var doorH=underground?2.25:1.35;
+    var doorH=underground?2.25:1.12;
     var doorZs=TRAIN_DOORS, doorPanels=[];
     var glassX=platEdgeX+side*0.16;
-    var segEdges=[-(platLen/2-2)];
+    var segEdges=[platZ-platLen/2+2];
     doorZs.forEach(function(dz){ segEdges.push(dz-0.85,dz+0.85); });
-    segEdges.push(platLen/2-2);
+    segEdges.push(platZ+platLen/2-2);
     for(var segi=0;segi<segEdges.length;segi+=2){
       var z0=segEdges[segi],z1=segEdges[segi+1];
       if(z1-z0<0.2) continue;
@@ -2221,72 +2261,83 @@ function init3D(){
       doorPanels.push(mkPanel(-0.425));
       doorPanels.push(mkPanel(0.425));
     });
-    box(stripeMat,0.09,0.16,platLen-4,platEdgeX+side*0.16,platY+doorH-0.08,0,g);
-    box(MAT.steel,0.1,0.12,platLen-4,platEdgeX+side*0.16,platY+0.06,0,g);
+    box(MAT.steel,0.09,0.12,platLen-4,platEdgeX+side*0.16,platY+doorH-0.04,platZ,g);
+    box(MAT.steel,0.1,0.12,platLen-4,platEdgeX+side*0.16,platY+0.06,platZ,g);
     var doorFrames=new THREE.InstancedMesh(new THREE.BoxGeometry(0.11,doorH,0.16),MAT.steel,24);
     for(var dfi=0;dfi<24;dfi++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
-      dummy.position.set(platEdgeX+side*0.16,platY+doorH/2,-66+dfi*5.75);
+      dummy.position.set(platEdgeX+side*0.16,platY+doorH/2,platZ-48+dfi*4.35);
       dummy.updateMatrix(); doorFrames.setMatrixAt(dfi,dummy.matrix);
     }
     g.add(doorFrames);
     // 立柱與天花/雨棚
-    var ceilY=underground?5.55:5.1;
+    var ceilY=underground?5.55:5.65;
     var colInst=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.34,0.34,ceilY-platY,12),MAT.concrete,9);
     for(var czi=0;czi<9;czi++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
-      dummy.position.set(platCenterX+side*(platWidth/2-0.5),(platY+ceilY)/2,-60+czi*15);
+      dummy.position.set(platCenterX+side*(platWidth/2-0.42),(platY+ceilY)/2,platZ-45+czi*11.25);
       dummy.updateMatrix(); colInst.setMatrixAt(czi,dummy.matrix);
     }
     g.add(colInst);
     if(underground){
       if(st.name==="美麗島"){
-        box(MAT.tunnelCeil,17,0.4,56,-1.6,9.5,-37,g);
-        box(MAT.tunnelCeil,17,0.4,56,-1.6,9.5,37,g);
+        box(MAT.tunnelCeil,17,0.4,40,-1.6,9.5,-16,g);
+        box(MAT.tunnelCeil,17,0.4,52,-1.6,9.5,50,g);
+        // 穹頂範圍內不放燈條，避免楔形燈體切穿穹頂
+        [-44,26].forEach(function(lz){
+          box(MAT.lampOn,0.2,0.07,30,platEdgeX+side*0.65,ceilY+0.1,platZ+lz,g);
+          box(MAT.lampOn,0.2,0.07,30,-6.2,ceilY+0.1,platZ+lz,g);
+        });
       }else{
-        box(MAT.tunnelCeil,17,0.4,platLen+16,-1.6,ceilY+0.35,0,g);
+        box(MAT.tunnelCeil,17,0.4,platLen+16,-1.6,ceilY+0.35,platZ,g);
+        // 燈條貼合天花並加燈座，不再斜穿浮空
+        [platEdgeX+side*0.65,-6.2].forEach(function(lx){
+          box(MAT.darkSteel,0.46,0.1,platLen-8,lx,ceilY+0.16,platZ,g);
+          box(MAT.lampOn,0.34,0.07,platLen-8,lx,ceilY+0.08,platZ,g);
+        });
       }
-      box(MAT.lampOn,0.34,0.07,platLen-8,platCenterX,ceilY+0.1,0,g);
-      box(MAT.lampOn,0.34,0.07,platLen-8,-3.4,ceilY+0.1,0,g);
       // 站體側牆（月台後方）
       var wallX=side<0?-8.52:5.32;
       var wall=new THREE.Mesh(new THREE.PlaneGeometry(platLen,6.2),
         new THREE.MeshLambertMaterial({map:concreteTex,roughness:0.85}));
-      wall.position.set(wallX,2.8,0); wall.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+      wall.position.set(wallX,2.8,platZ); wall.rotation.y=side<0?Math.PI/2:-Math.PI/2;
       g.add(wall);
-      box(stripeMat,0.08,0.42,platLen,wallX-side*0.06,3.6,0,g);
+      box(stripeMat,0.08,0.42,platLen,wallX-side*0.06,3.6,platZ,g);
     }else{
       // 雨棚（弧面以薄盒分段近似）+ 骨架
-      for(var rz=-66;rz<=66;rz+=6){
-        var seg=box(std(0xd7dde3,0.5,0.35),platWidth+3.4,0.09,5.8,platCenterX-side*0.6,ceilY,rz,g);
-        seg.rotation.z=side*0.06;
+      var canopyMat=new THREE.MeshLambertMaterial({color:0xe8edf2,emissive:0x555f6a,roughness:0.5});
+      for(var rz=platZ-51;rz<=platZ+51;rz+=6){
+        var seg=box(canopyMat,platWidth+1.1,0.09,5.8,platCenterX+side*0.15,ceilY,rz,g);
+        seg.rotation.z=side*0.05;
       }
-      box(stripeMat,0.14,0.34,platLen,platEdgeX-side*1.15,ceilY-0.18,0,g);
-      for(var bz=-60;bz<=60;bz+=15){
-        var beam=box(MAT.steel,platWidth+3.2,0.18,0.18,platCenterX-side*0.6,ceilY-0.22,bz,g);
-        beam.rotation.z=side*0.06;
+      box(MAT.lampOn,0.26,0.06,platLen-6,platEdgeX+side*0.8,ceilY-0.14,platZ,g);
+      box(stripeMat,0.12,0.3,platLen,platEdgeX+side*0.28,ceilY-0.16,platZ,g);
+      for(var bz=platZ-45;bz<=platZ+45;bz+=15){
+        var beam=box(MAT.steel,platWidth+0.9,0.16,0.16,platCenterX+side*0.15,ceilY-0.2,bz,g);
+        beam.rotation.z=side*0.05;
       }
       if(elevated){
         // 站體橋墩
-        for(var pz2=-45;pz2<=45;pz2+=30){
+        for(var pz2=platZ-40;pz2<=platZ+40;pz2+=27){
           cyl(MAT.concrete,1.15,9.4,platCenterX,-4.4,pz2,g);
         }
       }
     }
     // 懸掛站名牌（雙面）
     var signTex=stationSignTex(st,lineColor);
-    [-38,-14,18].forEach(function(sz){
-      cyl(MAT.darkSteel,0.035,0.75,platCenterX,ceilY-0.38,sz,g);
+    [-8,20,48].forEach(function(sz){
+      cyl(MAT.darkSteel,0.035,0.75,platEdgeX+side*0.95,ceilY-0.38,sz-1.6,g);
+      cyl(MAT.darkSteel,0.035,0.75,platEdgeX+side*0.95,ceilY-0.38,sz+1.6,g);
       var signMat=new THREE.MeshBasicMaterial({map:signTex});
       var sign=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.92,4.6),
         [signMat,signMat,MAT.black,MAT.black,MAT.black,MAT.black]);
-      sign.position.set(platCenterX,ceilY-1.3,sz);
+      sign.position.set(platEdgeX+side*0.95,ceilY-1.3,sz);
       g.add(sign);
     });
     // 廣告燈箱
-    var adX=platCenterX+side*(platWidth/2-0.55);
+    var adX=platCenterX+side*(platWidth/2-0.32);
     for(var ai=0;ai<6;ai++){
-      var az=-52+ai*21;
+      var az=platZ-46+ai*19;
       box(MAT.darkSteel,0.22,2.1,3.3,adX,platY+1.25,az,g);
       var ad=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.85),
         new THREE.MeshBasicMaterial({map:adTex(ai+(st.code.charCodeAt(1)||0))}));
@@ -2303,8 +2354,8 @@ function init3D(){
       box(MAT.darkSteel,0.45,0.5,0.12,benchX,platY+0.25,bz2+1.4,g);
     });
     // 電扶梯 + 樓梯（月台中段）
-    var escX=platCenterX+side*0.45;
-    var esc=new THREE.Group(); esc.position.set(escX,platY,20); g.add(esc);
+    var escX=platCenterX+side*(platWidth/2-0.85);
+    var esc=new THREE.Group(); esc.position.set(escX,platY,52); g.add(esc);
     var escSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.16,0.62),MAT.darkSteel,11);
     for(var ei=0;ei<11;ei++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
@@ -2314,12 +2365,15 @@ function init3D(){
     esc.add(escSteps);
     [-0.62,0.62].forEach(function(ex){
       var rail=box(MAT.steel,0.09,0.09,7.6,ex,2.15,-2.9,esc);
-      rail.rotation.x=-0.435;
+      rail.rotation.x=0.435;
       var skirt=box(MAT.glass,0.05,0.75,7.4,ex,1.8,-2.9,esc);
-      skirt.rotation.x=-0.435; skirt.renderOrder=3;
+      skirt.rotation.x=0.435; skirt.renderOrder=3;
     });
     box(MAT.black,1.5,0.5,1.1,0,0.25,0.8,esc);
-    var stair=new THREE.Group(); stair.position.set(escX,platY,-22); g.add(stair);
+    var escBody=box(MAT.darkSteel,1.35,0.55,7.6,0,1.05,-2.9,esc); escBody.rotation.x=0.435;
+    box(MAT.concrete,1.5,3.1,0.5,0,1.55,-6.6,esc);
+    box(MAT.concrete,1.7,0.22,2.2,0,3.25,-6.9,esc);
+    var stair=new THREE.Group(); stair.position.set(escX,platY,2); g.add(stair);
     var stairSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(1.2,0.16,0.6),MAT.concrete,11);
     for(var sti=0;sti<11;sti++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
@@ -2330,13 +2384,17 @@ function init3D(){
     [-0.82,0.82].forEach(function(sx){
       var srail=cyl(MAT.steel,0.04,7.4,sx,2.2,2.9,stair,"z");
       srail.rotation.x=Math.PI/2-0.435;
+      var stringer=box(MAT.concrete,0.14,0.7,7.4,sx,1.15,2.9,stair);
+      stringer.rotation.x=-0.435;
     });
+    box(MAT.concrete,1.7,3.0,0.5,0,1.5,6.7,stair);
+    box(MAT.concrete,1.8,0.22,2.2,0,3.15,7.0,stair);
     // 自動售票機 / 飲料機
     var vendX=platCenterX+side*(platWidth/2-0.6);
-    box(std(0xc0392b,0.45,0.3),0.7,1.95,1.05,vendX,platY+0.98,-46,g);
-    box(MAT.glass,0.06,1.15,0.8,vendX-side*0.36,platY+1.25,-46,g);
-    box(std(0x2e6db0,0.45,0.3),0.7,1.95,1.05,vendX,platY+0.98,48,g);
-    box(MAT.black,0.06,0.7,0.75,vendX-side*0.36,platY+1.35,48,g);
+    box(std(0xc0392b,0.45,0.3),0.7,1.95,1.05,vendX,platY+0.98,platZ-34,g);
+    box(MAT.glass,0.06,1.15,0.8,vendX-side*0.36,platY+1.25,platZ-34,g);
+    box(std(0x2e6db0,0.45,0.3),0.7,1.95,1.05,vendX,platY+0.98,platZ+44,g);
+    box(MAT.black,0.06,0.7,0.75,vendX-side*0.36,platY+1.35,platZ+44,g);
     // 美麗島站：光之穹頂
     if(st.name==="美麗島"){
       var domeTex=canvasTex(1024,512,function(gg,w,h){
@@ -2353,27 +2411,27 @@ function init3D(){
       });
       var dome=new THREE.Mesh(new THREE.SphereGeometry(9.5,36,18,0,Math.PI*2,0,Math.PI/2),
         new THREE.MeshBasicMaterial({map:domeTex,side:THREE.DoubleSide}));
-      dome.position.set(-1.6,4.2,0); dome.scale.y=0.55;
+      dome.position.set(-1.6,4.2,12); dome.scale.y=0.55;
       g.add(dome);
       var domeRing=new THREE.Mesh(new THREE.TorusGeometry(9.5,0.24,10,44),MAT.steel);
-      domeRing.rotation.x=Math.PI/2; domeRing.position.set(-1.6,4.2,0);
+      domeRing.rotation.x=Math.PI/2; domeRing.position.set(-1.6,4.2,12);
       g.add(domeRing);
     }
     // 左營站：高鐵轉乘大廳意象（玻璃帷幕）
     if(st.name==="左營"||st.name==="高雄車站"){
       var hallX=side<0?-8.42:5.24;
-      var hall=box(MAT.glass,0.25,5.6,64,hallX,3.6,0,g); hall.renderOrder=3;
-      for(var hi=-30;hi<=30;hi+=6) box(MAT.steel,0.3,5.6,0.22,hallX,3.6,hi,g);
-      box(MAT.steel,0.34,0.3,64,hallX,6.5,0,g);
+      var hall=box(MAT.glass,0.25,5.6,64,hallX,3.6,platZ,g); hall.renderOrder=3;
+      for(var hi=-30;hi<=30;hi+=6) box(MAT.steel,0.3,5.6,0.22,hallX,3.6,platZ+hi,g);
+      box(MAT.steel,0.34,0.3,64,hallX,6.5,platZ,g);
     }
     // 候車乘客
     var passengers=[];
     (st.waiting||[]).forEach(function(p,i){
       var pg=makePassenger(p);
-      var px=platEdgeX+side*(0.85+seeded(i*7+3)*Math.max(0.4,platWidth-1.35));
+      var px=platEdgeX+side*(1.18+seeded(i*7+3)*Math.max(0.35,platWidth-1.75));
       if(p.seated) px=platCenterX+side*(platWidth/2-1.15);
       var pz=p.seated?[5,15,25,35][i%4]+(seeded(i*3)-0.5)*2.2:p.off;
-      [-45,-30,-15,0,15,30,45].forEach(function(cz){ if(Math.abs(pz-cz)<1.3) pz=cz+1.9; });
+      [platZ-45,platZ-33.75,platZ-22.5,platZ-11.25,platZ,platZ+11.25,platZ+22.5,platZ+33.75,platZ+45].forEach(function(cz){ if(Math.abs(pz-cz)<1.3) pz=cz+1.9; });
       pg.position.set(px,platY,pz);
       pg.rotation.y=side<0?Math.PI/2:-Math.PI/2;
       g.add(pg);
@@ -2529,20 +2587,27 @@ function init3D(){
         if(segLen<0.15) return;
         box(wallMat,0.1,0.98,segLen,x,1.56,segC,cabin);
         box(wallMat,0.12,0.07,segLen,x,2.08,segC,cabin);
-        var win=new THREE.Mesh(new THREE.PlaneGeometry(segLen,1.02),MAT.glass);
-        win.position.set(x,2.62,segC); win.rotation.y=Math.PI/2; win.renderOrder=4; cabin.add(win);
+        var win=new THREE.Mesh(new THREE.PlaneGeometry(segLen,1.06),new THREE.MeshLambertMaterial({color:0xd6ecf7,transparent:true,opacity:0.13,side:THREE.DoubleSide,depthWrite:false}));
+        win.position.set(x,2.64,segC); win.rotation.y=Math.PI/2; win.renderOrder=4; cabin.add(win);
         box(wallMat,0.1,1.14,0.14,x,2.62,seg[0]+0.07,cabin);
       });
       // 長椅座位
       for(var sz=7;sz<=33;sz+=6.5){
-        box(sz%13<6.5?seatMat:seatMat2,0.52,0.14,5.6,x-Math.sign(x)*0.34,1.52,sz,cabin);
-        box(sz%13<6.5?seatMat:seatMat2,0.14,0.52,5.6,x-Math.sign(x)*0.08,1.85,sz,cabin);
+        var sm=sz%13<6.5?seatMat:seatMat2;
+        for(var si3=0;si3<5;si3++){
+          var seatZ=sz-2.24+si3*1.12;
+          box(sm,0.52,0.15,1.02,x-Math.sign(x)*0.34,1.5,seatZ,cabin);
+          var back=box(sm,0.15,0.56,1.02,x-Math.sign(x)*0.07,1.84,seatZ,cabin);
+          back.rotation.z=Math.sign(x)*0.1;
+        }
+        box(MAT.darkSteel,0.44,0.42,0.1,x-Math.sign(x)*0.34,1.24,sz-2.4,cabin);
+        box(MAT.darkSteel,0.44,0.42,0.1,x-Math.sign(x)*0.34,1.24,sz+2.4,cabin);
       }
       // 扶手桿與吊環
       cyl(MAT.steel,0.035,32,x-Math.sign(x)*0.55,3.28,20,cabin,"z");
-      for(var hz=7;hz<=33;hz+=2.1){
+      for(var hz=8.5;hz<=22;hz+=2.25){
         cyl(MAT.darkSteel,0.016,0.34,x-Math.sign(x)*0.55,3.1,hz,cabin);
-        var ring=new THREE.Mesh(new THREE.TorusGeometry(0.09,0.024,8,18),std(0xf2c618,0.6,0.1));
+        var ring=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.02,8,18),std(0xf2c618,0.6,0.1));
         ring.position.set(x-Math.sign(x)*0.55,2.9,hz); cabin.add(ring);
       }
     });
@@ -2553,7 +2618,7 @@ function init3D(){
         [-0.37,0.37].forEach(function(off){
           var dp=new THREE.Group(); dp.position.set(x,0,dz+off); cabin.add(dp);
           box(std(0xc7d0da,0.5,0.3),0.08,2.15,0.72,0,2.12,0,dp);
-          box(MAT.black,0.09,0.85,0.46,0,2.62,0,dp);
+          box(new THREE.MeshLambertMaterial({color:0x9fc4d8,transparent:true,opacity:0.35,depthWrite:false}),0.09,0.85,0.46,0,2.62,0,dp);
           cabin.userData.doorPanels.push({group:dp,baseZ:dz+off,dir:off<0?-1:1});
         });
       });
@@ -2572,22 +2637,23 @@ function init3D(){
     cabin.userData.pids={canvas:cabinPidsCanvas,tex:cabinPidsTex,last:""};
     // 車內廣告
     for(var ai2=0;ai2<4;ai2++){
-      var ad2=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.4),
+      box(MAT.darkSteel,0.05,0.42,1.95,ai2%2?1.47:-1.47,3.3,11+ai2*6.5,cabin);
+      var ad2=new THREE.Mesh(new THREE.PlaneGeometry(1.85,0.34),
         new THREE.MeshBasicMaterial({map:adTex(ai2+2)}));
-      ad2.position.set(ai2%2?1.46:-1.46,3.4,11+ai2*6.5);
+      ad2.position.set(ai2%2?1.44:-1.44,3.3,11+ai2*6.5);
       ad2.rotation.y=ai2%2?-Math.PI/2:Math.PI/2;
       cabin.add(ad2);
     }
     // 座位乘客
     var cabinPax=[];
-    for(var pi2=0;pi2<10;pi2++){
+    for(var pi2=0;pi2<8;pi2++){
       var pp=makePassenger({hue:(pi2*53)%360,ph:pi2*1.7,h:0.95,bag:pi2%3===0,hat:false,seated:true});
-      var px3=pi2%2?1.18:-1.18;
-      pp.position.set(px3,1.02,6.5+pi2*2.2);
+      var px3=pi2%2?1.22:-1.22;
+      pp.position.set(px3,1.02,6.5+pi2*1.95);
       pp.rotation.y=pi2%2?-Math.PI/2:Math.PI/2;
       cabin.add(pp); cabinPax.push(pp);
     }
-    [[0.55,10.5],[-0.55,16.5],[0.55,22.5]].forEach(function(sp,spi){
+    [[0.55,9],[-0.55,14],[0.55,19]].forEach(function(sp,spi){
       var stp=makePassenger({hue:(spi*97+40)%360,ph:spi*2.3,h:0.97,bag:spi===1,hat:spi===2,seated:false});
       stp.position.set(sp[0],1.02,sp[1]);
       stp.rotation.y=Math.PI;
@@ -2623,10 +2689,16 @@ function init3D(){
   var noseStripeMat=new THREE.MeshLambertMaterial({color:new THREE.Color(LINES[setupLine].color),roughness:0.5});
   box(noseStripeMat,3.06,0.3,0.5,0,1.02,-0.72,cab);
   // 駕駛台主體（斜面控制台）
-  var desk=box(MAT.cabPanel,3.0,0.85,0.9,0,1.02,1.45,cab);
-  var deskTop=box(MAT.cabPanel2,3.0,0.13,1.0,0,1.5,1.42,cab);
+  var desk=box(MAT.cabPanel,3.0,0.46,0.9,0,1.28,1.45,cab);
+  // 駕駛台支撐：兩側基座落地＋前擋板，不再浮空
+  [-1.18,1.18].forEach(function(px){ box(MAT.cabPanel,0.62,0.5,0.82,px,1.28,1.45,cab); });
+  box(MAT.cabPanel2,3.0,0.42,0.1,0,1.26,1.02,cab);
+  box(MAT.black,2.2,0.34,0.06,0,1.24,1.88,cab); // 膝部凹槽陰影面
+  var deskTop=box(MAT.cabPanel2,3.0,0.13,1.0,0,1.53,1.42,cab);
   deskTop.rotation.x=-0.32;
-  box(MAT.black,2.4,0.06,0.34,-0.05,2.22,1.06,cab); // 儀表遮光罩
+  // 儀表遮光罩以兩側支架固定在儀表板上緣
+  box(MAT.black,2.4,0.06,0.4,-0.05,2.26,1.1,cab);
+  [-1.18,1.08].forEach(function(bx){ var br=box(MAT.black,0.06,0.22,0.34,bx,2.16,1.12,cab); br.rotation.x=-0.14; });
   // 擋風玻璃框：A 柱、頂樑、中柱
   [-1.58,1.58].forEach(function(x){
     var pillar=box(MAT.cabPanel,0.12,2.5,0.18,x,2.5,1.05,cab);
@@ -2643,9 +2715,11 @@ function init3D(){
     var sideGlass=new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.15),MAT.glass);
     sideGlass.position.set(x,2.72,2.55); sideGlass.rotation.y=Math.PI/2; sideGlass.renderOrder=4;
     cab.add(sideGlass);
-    // 後視鏡
-    box(MAT.black,0.08,0.5,0.3,x+(x<0?-0.22:0.22),2.85,1.15,cab);
-    box(MAT.steel,0.03,0.42,0.24,x+(x<0?-0.17:0.17),2.85,1.15,cab);
+    // 後視鏡：支臂連接 A 柱，鏡面朝向駕駛
+    var arm=cyl(MAT.steel,0.042,0.4,x+(x<0?-0.16:0.16),3.1,1.12,cab,"x");
+    cyl(MAT.steel,0.036,0.34,x+(x<0?-0.32:0.32),2.97,1.12,cab);
+    box(MAT.black,0.09,0.52,0.32,x+(x<0?-0.32:0.32),2.68,1.12,cab);
+    box(MAT.steel,0.03,0.44,0.26,x+(x<0?-0.26:0.26),2.68,1.12,cab);
   });
   // 擋風玻璃（微反光）
   var windshield=new THREE.Mesh(new THREE.PlaneGeometry(3.0,2.05),
@@ -2685,20 +2759,21 @@ function init3D(){
   var atpTex=new THREE.CanvasTexture(atpCanvas);
   if(THREE.sRGBEncoding!==undefined) atpTex.encoding=THREE.sRGBEncoding;
   function screenMesh(tex,w,h,x,y,z){
-    box(MAT.black,w+0.09,h+0.09,0.07,x,y,z-0.045,cab);
+    var fr=box(MAT.black,w+0.09,h+0.09,0.07,x,y,z-0.045,cab); fr.rotation.x=-0.14;
     var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));
     m.position.set(x,y,z); m.rotation.x=-0.14;
     cab.add(m); return m;
   }
-  var dashPanel=box(MAT.cabPanel2,2.35,0.82,0.1,-0.05,1.8,1.13,cab);
+  var dashPanel=box(MAT.cabPanel2,2.35,0.86,0.1,-0.05,1.86,1.13,cab);
   dashPanel.rotation.x=-0.14;
-  screenMesh(speedTex,0.5,0.5,0.24,1.8,1.24);
-  screenMesh(atpTex,0.62,0.42,-0.56,1.78,1.24);
+  [-1.26,1.16].forEach(function(cx){ var cheek=box(MAT.cabPanel,0.1,0.8,0.55,cx,1.78,1.3,cab); cheek.rotation.x=-0.2; });
+  screenMesh(speedTex,0.5,0.5,0.24,1.87,1.24);
+  screenMesh(atpTex,0.62,0.42,-0.56,1.85,1.24);
   // 輔助小螢幕（車門/狀態）
   var auxCanvas=document.createElement("canvas"); auxCanvas.width=320; auxCanvas.height=200;
   var auxTex=new THREE.CanvasTexture(auxCanvas);
   if(THREE.sRGBEncoding!==undefined) auxTex.encoding=THREE.sRGBEncoding;
-  screenMesh(auxTex,0.54,0.34,0.86,1.78,1.24);
+  screenMesh(auxTex,0.54,0.34,0.86,1.85,1.24);
   function drawScreens(now){ now=now||0;
     var kmh=G?Math.abs(G.v)*3.6:0, limit=speedLimit();
     var g=speedCanvas.getContext("2d");
@@ -2780,16 +2855,16 @@ function init3D(){
     auxTex.needsUpdate=true;
   }
   // 主控手柄（右手邊，隨檔位轉動）
-  var leverBase=box(MAT.black,0.32,0.18,0.66,1.14,1.54,1.58,cab);
-  box(MAT.darkSteel,0.24,0.06,0.56,1.14,1.65,1.58,cab);
-  var lever=new THREE.Group(); lever.position.set(1.14,1.66,1.58); cab.add(lever);
+  var leverBase=box(MAT.black,0.32,0.18,0.66,1.14,1.5,1.58,cab);
+  box(MAT.darkSteel,0.24,0.06,0.56,1.14,1.61,1.58,cab);
+  var lever=new THREE.Group(); lever.position.set(1.14,1.62,1.58); cab.add(lever);
   var leverArm=cyl(MAT.steel,0.032,0.44,0,0.22,0,lever);
   var leverKnob=sph(std(0x1c222b,0.45,0.3),0.06,0,0.47,0,lever);
   box(MAT.redLamp,0.07,0.035,0.07,0,0.525,0,lever);
   // 按鈕群：車門燈、警笛、緊急煞車蘑菇頭
-  box(MAT.black,0.34,0.13,0.05,0.635,2.08,1.17,cab);
-  var doorLampMesh=sph(MAT.greenLamp,0.038,0.56,2.08,1.21,cab);
-  var doorLampMesh2=sph(MAT.redLamp,0.038,0.71,2.08,1.21,cab);
+  var lampPlate=box(MAT.darkSteel,0.4,0.17,0.06,0.635,1.52,1.2,cab); lampPlate.rotation.x=-0.14;
+  var doorLampMesh=sph(MAT.greenLamp,0.04,0.56,1.52,1.24,cab); cyl(MAT.black,0.055,0.04,0.56,1.52,1.21,cab,"z");
+  var doorLampMesh2=sph(MAT.redLamp,0.04,0.71,1.52,1.24,cab); cyl(MAT.black,0.055,0.04,0.71,1.52,1.21,cab,"z");
   cyl(std(0xf2c618,0.5,0.3),0.055,0.07,0.42,1.54,1.38,cab);
   cyl(std(0x2e9be6,0.5,0.3),0.055,0.07,0.26,1.54,1.42,cab);
   cyl(MAT.black,0.085,0.1,-1.18,1.56,1.55,cab);
@@ -2826,7 +2901,8 @@ function init3D(){
   box(std(0x34495e,0.85,0),0.66,0.4,0.16,0.55,2.28,4.05,cab);
   box(std(0x34495e,0.85,0),0.68,0.14,0.62,0.55,1.12,3.72,cab);
   // 車門聯鎖指示燈條
-  var interlockBar=box(MAT.greenLamp,0.5,0.045,0.04,-0.35,2.12,1.18,cab);
+  var interlockHousing=box(MAT.black,0.58,0.11,0.05,-0.35,1.52,1.19,cab); interlockHousing.rotation.x=-0.14;
+  var interlockBar=box(MAT.greenLamp,0.5,0.05,0.04,-0.35,1.52,1.22,cab); interlockBar.rotation.x=-0.14;
 
   /* ---- 畫質分級 ---- */
   var QUALITY={
@@ -2909,7 +2985,7 @@ function init3D(){
 
   function envInfo(){
     // 回傳 {type, portalZ}：目前區間場景類型與隧道口位置
-    if(!G) return {type:"u",portalZ:null};
+    if(!G){ var raw=stationByCode($("selFrom").value); return {type:raw?raw[4]:"u",portalZ:null}; }
     var cur=G.trip[G.currentIdx], t=target();
     if(Math.abs(G.pos-cur.pos)<78) return {type:cur.type,portalZ:null};
     if(t&&Math.abs(t.pos-G.pos)<78) return {type:t.type,portalZ:null};
@@ -2918,12 +2994,13 @@ function init3D(){
     var boundary=(cur.pos+t.pos)/2;
     return {type:G.pos<boundary?cur.type:t.type,portalZ:-(boundary-G.pos)};
   }
-  var idleStations={
-    red:{code:"R10",name:"美麗島",en:"Formosa Boulevard",type:"u",platform:"i",
-      note:"轉乘橘線",waiting:makeWaiting(),km:9.81,segKmFromPrev:0,pos:0},
-    orange:{code:"O5",name:"美麗島",en:"Formosa Boulevard",type:"u",platform:"s",
-      note:"轉乘紅線",waiting:makeWaiting(),km:3.55,segKmFromPrev:0,pos:0}
-  };
+  var idleWaitingCache={};
+  function previewStation(){
+    var raw=stationByCode($("selFrom").value)||LINES[curLine].stations[0];
+    if(!idleWaitingCache[raw[0]]) idleWaitingCache[raw[0]]=makeWaiting();
+    return {code:raw[0],name:raw[1],en:raw[2],type:raw[4],platform:raw[5],
+      note:raw[6],waiting:idleWaitingCache[raw[0]],km:raw[3],segKmFromPrev:0,pos:0};
+  }
   var screenTimer=0, fpsAcc=0,fpsFrames=0,fpsTimer=0;
   var skyColor=new THREE.Color(0x9fd3ef), tunnelColor=new THREE.Color(0x0a0e13);
   var tmpColor=new THREE.Color();
@@ -2942,7 +3019,7 @@ function init3D(){
     var baseY=elevated?-9:-0.55;
     ground.position.y=baseY;
     road.position.y=baseY+0.08; road2.position.y=baseY+0.08;
-    groundMat.color.set(elevated?0x7d8b74:0x6f7f6a);
+    groundMat.color.set(elevated?0xffffff:0xe8ece2);
     ballastTex.offset.y=(pos/ (380/90))%1;
     tunnelWallTex.offset.x=(pos/(380/26))%1;
     tunnelWallTexR.offset.x=-(pos/(380/26))%1;
@@ -2983,6 +3060,7 @@ function init3D(){
     tunnelLights.forEach(function(p){ p.intensity=underground?1.25:0.15; });
 
     updateSleepers(pos,q.sleepers);
+    tunnelStationPos=G?((target()&&Math.abs(remaining())<Math.abs(G.pos-G.trip[G.currentIdx].pos))?target().pos:G.trip[G.currentIdx].pos):0;
     if(underground){
       updateTunnel(pos);
       if(dust.visible){
@@ -3012,7 +3090,7 @@ function init3D(){
     hideStationSlots();
     var activeStations=[];
     if(!G){
-      var idleStation=idleStations[curLine];
+      var idleStation=previewStation();
       var idleGroup=stationSlot(0,idleStation,curLine,0);
       activeStations.push({group:idleGroup,st:idleStation,isCurrent:true});
       var toSt=stationByCode($("selTo").value);
@@ -3020,10 +3098,10 @@ function init3D(){
     }else{
       drawDest("往 "+G.trip[G.trip.length-1].name);
       var cur=G.trip[G.currentIdx], t=target();
-      if(Math.abs(cur.pos-G.pos)<300&&(cur.type===env.type||Math.abs(cur.pos-G.pos)<85)){
+      if(Math.abs(cur.pos-G.pos)<240&&(cur.type===env.type||Math.abs(cur.pos-G.pos)<85)){
         activeStations.push({group:stationSlot(0,cur,G.line,-(cur.pos-G.pos)),st:cur,isCurrent:true});
       }
-      if(t&&t!==cur&&Math.abs(t.pos-G.pos)<340&&(t.type===env.type||Math.abs(t.pos-G.pos)<85)){
+      if(t&&t!==cur&&Math.abs(t.pos-G.pos)<260&&(t.type===env.type||Math.abs(t.pos-G.pos)<85)){
         activeStations.push({group:stationSlot(1,t,G.line,-(t.pos-G.pos)),st:t,isCurrent:false});
       }
     }
@@ -3048,7 +3126,7 @@ function init3D(){
         p.walkAmt+=(walkTarget-p.walkAmt)*Math.min(1,dt*1.6);
         var walk=0;
         if(!p.seated){
-          var doorX=ud.platEdgeX+ud.side*0.28;
+          var doorX=ud.platEdgeX+ud.side*0.62;
           walk=p.walkAmt*Math.abs(p.baseX-doorX);
         }
         p.group.position.x=p.baseX-ud.side*walk;
@@ -3076,7 +3154,7 @@ function init3D(){
     if(G&&target()&&Math.abs(remaining())<260){
       stopSign.visible=true;
       var platSide=doorSideOf(target())==="left"?-1:1;
-      stopSign.position.set(platSide*2.7,1.06,-remaining());
+      stopSign.position.set(platSide*3.25,1.06,-remaining());
       stopLine.visible=true;
       stopLine.position.z=-remaining();
     }else{ stopSign.visible=false; stopLine.visible=false; }
@@ -3089,7 +3167,7 @@ function init3D(){
     var sigStateUsed=false;
     signals.forEach(function(sig,i){
       var worldZ=(sigStart+i)*sigSpacing+90;
-      sig.group.position.set(2.95,0,-(worldZ-pos));
+      sig.group.position.set(4.55,0,-(worldZ-pos));
       sig.group.visible=worldZ-pos>-30;
       if(!sigStateUsed&&worldZ-pos>0){ setSignal(sig,sigState); sigStateUsed=true; }
       else setSignal(sig,"green");
@@ -3099,7 +3177,7 @@ function init3D(){
     var limSpacing=230, limStart=Math.floor(pos/limSpacing);
     limitSigns.forEach(function(lg,i){
       var worldZ=(limStart+i)*limSpacing+150;
-      lg.position.set(2.95,0,-(worldZ-pos));
+      lg.position.set(4.7,0,-(worldZ-pos));
       lg.visible=worldZ-pos>-20;
     });
 
@@ -3160,16 +3238,16 @@ function init3D(){
       camera.rotation.x=-0.045+lookPitch+nod;
       camera.rotation.z=curveRoll+(reducedMotion?0:Math.sin(pos*2.3)*0.0035*speedFrac);
     }else if(viewMode==="cabin"){
-      camera.position.set(swayX*0.7,2.45+bobY*0.8,31.5);
+      camera.position.set(swayX*0.7,2.42+bobY*0.8,24.6);
       camera.rotation.y=lookYaw*0.8+curveYaw;
       camera.rotation.x=-0.03+lookPitch+nod*0.7;
       camera.rotation.z=curveRoll*0.8;
     }else{
       var platSide2=1;
-      var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):idleStations[curLine];
+      var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):previewStation();
       platSide2=doorSideOf(monSt2)==="left"?-1:1;
-      camera.position.set(platSide2*3.15,3.25+bobY*0.3,-10.5);
-      camera.lookAt(0,1.55,16);
+      camera.position.set(platSide2*3.1,3.0+bobY*0.3,-19);
+      camera.lookAt(0,1.6,22);
       camera.rotateY(lookYaw*0.6);
       camera.rotateX(lookPitch*0.6);
       camera.rotation.z+=curveRoll*0.3;
@@ -3223,39 +3301,61 @@ window.addEventListener("error",function(e){
 });
 
 /* ============ 全螢幕 / 橫式 / 固定畫面 ============ */
+function showFsHelp(kind){
+  var sub=$("fsHelpSub"), steps=$("fsHelpSteps");
+  if(kind==="ios"){
+    sub.textContent="iPhone Safari 不支援網頁全螢幕，無法直接進入全螢幕。";
+    steps.innerHTML="<li>點瀏覽器下方<b style='color:var(--ink)'>分享</b>按鈕</li><li>選<b style='color:var(--ink)'>加入主畫面</b></li><li>從主畫面圖示開啟，將以全螢幕啟動；再把手機轉為橫式</li>";
+  }else if(kind==="embedded"){
+    sub.textContent="目前頁面嵌在 App 內嵌視窗中，瀏覽器未授權全螢幕。請改用部署網址在瀏覽器開啟，再按全螢幕。";
+    steps.innerHTML="<li>複製部署網址到 Chrome / Safari 開啟</li><li>再按「全螢幕」即可真正進入全螢幕橫式</li>";
+  }else{
+    sub.textContent="瀏覽器拒絕了全螢幕請求（可能需要再次點擊，或瀏覽器設定封鎖）。";
+    steps.innerHTML="<li>再按一次「全螢幕」</li><li>若仍不行，檢查瀏覽器網站設定是否允許全螢幕</li>";
+  }
+  $("fsHelpModal").classList.add("show"); syncOverlay();
+}
 function toggleFullscreen(){
   var doc=document;
   if(doc.fullscreenElement||doc.webkitFullscreenElement){
-    if(doc.exitFullscreen) doc.exitFullscreen();
-    else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+    var ex=doc.exitFullscreen||doc.webkitExitFullscreen;
+    if(ex){ try{ var p=ex.call(doc); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
     return;
   }
   var el=doc.documentElement;
   var req=el.requestFullscreen||el.webkitRequestFullscreen;
-  if(!req){ $("fsHelpModal").classList.add("show"); return; }
+  var enabled=(doc.fullscreenEnabled!==undefined?doc.fullscreenEnabled:doc.webkitFullscreenEnabled);
+  if(!req){
+    var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+    showFsHelp(ios?"ios":"embedded"); return;
+  }
+  if(enabled===false){ showFsHelp("embedded"); return; }
+  function after(){
+    if(screen.orientation&&screen.orientation.lock){
+      try{ var lp=screen.orientation.lock("landscape"); if(lp&&lp.catch) lp.catch(function(){}); }catch(e){}
+    }
+  }
+  function fail(){ if(!doc.fullscreenElement&&!doc.webkitFullscreenElement) showFsHelp("denied"); }
   try{
-    var pr=req.call(el,{navigationUI:"hide"});
-    var after=function(){
-      if(screen.orientation&&screen.orientation.lock){
-        screen.orientation.lock("landscape").catch(function(){});
-      }
-    };
-    if(pr&&pr.then) pr.then(after).catch(function(){ $("fsHelpModal").classList.add("show"); });
-    else setTimeout(after,350);
-  }catch(err){ $("fsHelpModal").classList.add("show"); }
+    // 不帶 options 呼叫：部分瀏覽器對 navigationUI 選項會直接拒絕，導致支援的瀏覽器也進不了全螢幕
+    var pr=req.call(el);
+    if(pr&&pr.then) pr.then(after).catch(fail);
+    else setTimeout(function(){ if(doc.fullscreenElement||doc.webkitFullscreenElement) after(); },350);
+  }catch(err){ fail(); }
 }
 $("btnFs").onclick=toggleFullscreen;
 $("btnFsSetup").onclick=toggleFullscreen;
 $("btnFsHint").onclick=toggleFullscreen;
-$("btnFsHelpClose").onclick=function(){ $("fsHelpModal").classList.remove("show"); };
+$("btnFsHelpClose").onclick=function(){ $("fsHelpModal").classList.remove("show"); syncOverlay(); };
 $("btnRotateClose").onclick=function(){ $("rotateHint").style.display="none"; };
+document.addEventListener("webkitfullscreenchange",function(){ var on=!!document.webkitFullscreenElement; $("btnFsSetup").textContent=on?"⛶ 退出全螢幕":"⛶ 全螢幕"; });
 document.addEventListener("fullscreenchange",function(){
   var on=!!document.fullscreenElement;
   $("btnFsSetup").textContent=on?"⛶ 退出全螢幕":"⛶ 全螢幕";
   $("btnFs").setAttribute("aria-label",on?"退出全螢幕":"全螢幕");
 });
 document.addEventListener("touchmove",function(e){
-  if(e.target&&e.target.closest&&e.target.closest("#drawer,#setupPanel,.sheet")) return;
+  if(e.target&&e.target.closest&&e.target.closest("#drawer,#setupPanel,.sheet,#notchSlider,select,input,button")) return;
   e.preventDefault();
 },{passive:false});
 document.addEventListener("gesturestart",function(e){ e.preventDefault(); });
