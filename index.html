@@ -27,8 +27,10 @@ button,select,input{font:inherit}
 button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:var(--ink)}
 button:active{filter:brightness(1.45)}
 #setupPanel,#drawer,.sheet{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#gl{position:fixed;inset:0}
-#gl canvas{display:block;width:100%;height:100%;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;width:100dvw;height:100dvh;overflow:hidden}
+/* canvas 顯示尺寸永遠由 CSS 填滿容器，不受 renderer 內聯 px 影響：
+   iOS 旋轉時若 setSize 讀到舊的直式寬度，畫面也不會縮成一半 */
+#gl canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;touch-action:none}
 .hidden{display:none!important}
 body:not(.driving) #hudLeft,body:not(.driving) #hudRight,body:not(.driving) #announceBar,
 body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
@@ -1686,7 +1688,7 @@ function init3D(){
   try{
     renderer=new THREE.WebGLRenderer({antialias:detectTier()!=="low",powerPreference:"high-performance"});
   }catch(e){ showGlFallback("裝置不支援 WebGL，無法顯示 3D 駕駛艙。請換用支援 WebGL 的瀏覽器。"); return; }
-  renderer.setSize(innerWidth,innerHeight);
+  renderer.setSize(innerWidth,innerHeight,false);
   renderer.shadowMap.type=THREE.PCFShadowMap;
   if(THREE.ACESFilmicToneMapping!==undefined) renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.12;
@@ -2956,11 +2958,44 @@ function init3D(){
     medium:{pr:1.25,fogFar:340,sleepers:190,shadow:false,dust:true,passengers:0.75},
     low:{pr:0.65,fogFar:190,sleepers:175,shadow:false,dust:false,passengers:0.45}
   };
+  /* ---- 視口尺寸校正（旋轉後畫面縮一半的修復） ----
+     iOS Safari 旋轉時 innerWidth/innerHeight 與 visualViewport 分段更新，
+     resize/orientationchange 常在尺寸穩定前就觸發，之後不一定再補發；
+     舊版只在 resize 當下讀一次尺寸，讀到直式寬度後 canvas 就停在約一半寬。
+     修法：以 #gl 容器實際尺寸為準重算緩衝區與相機比例，監聽所有相關
+     事件並在旋轉後延遲多次重算，外加每幀看門狗比對，尺寸一穩定就校正。 */
+  var viewW=0,viewH=0,viewPR=0;
+  function fitViewport(force){
+    var w=container.clientWidth||window.innerWidth||document.documentElement.clientWidth;
+    var h=container.clientHeight||window.innerHeight||document.documentElement.clientHeight;
+    w=Math.max(1,Math.round(w)); h=Math.max(1,Math.round(h));
+    var pr=Math.min(window.devicePixelRatio||1,QUALITY[qualityTier].pr);
+    var cv=renderer.domElement;
+    if(!force&&w===viewW&&h===viewH&&Math.abs(pr-viewPR)<0.001&&
+       Math.abs(cv.width-Math.floor(w*pr))<=1&&Math.abs(cv.height-Math.floor(h*pr))<=1) return false;
+    viewW=w; viewH=h; viewPR=pr;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    if(window.scrollX||window.scrollY) window.scrollTo(0,0);
+    return true;
+  }
+  var fitTimers=[];
+  function scheduleFit(){
+    fitViewport(false);
+    requestAnimationFrame(function(){ fitViewport(false);
+      requestAnimationFrame(function(){ fitViewport(false); }); });
+    fitTimers.forEach(clearTimeout); fitTimers=[];
+    [60,150,300,600,1000].forEach(function(ms){
+      fitTimers.push(setTimeout(function(){ fitViewport(false); },ms));
+    });
+  }
+  window.__fitViewport=scheduleFit;
   function applyQuality(tier,note){
     qualityTier=tier;
     var q=QUALITY[tier];
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q.pr));
-    renderer.setSize(innerWidth,innerHeight);
+    fitViewport(true);
     if(renderer.shadowMap.enabled!==q.shadow){
       renderer.shadowMap.enabled=q.shadow;
       scene.traverse(function(o){ if(o.material) o.material.needsUpdate=true; });
@@ -2997,11 +3032,17 @@ function init3D(){
   el.addEventListener("pointercancel",endDrag);
   el.addEventListener("dblclick",function(){ lookYawT=0; lookPitchT=0; });
 
-  window.addEventListener("resize",function(){
-    camera.aspect=innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth,innerHeight);
-  });
+  window.addEventListener("resize",scheduleFit);
+  window.addEventListener("orientationchange",scheduleFit);
+  window.addEventListener("pageshow",scheduleFit);
+  document.addEventListener("fullscreenchange",scheduleFit);
+  document.addEventListener("webkitfullscreenchange",scheduleFit);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",scheduleFit);
+    window.visualViewport.addEventListener("scroll",scheduleFit);
+  }
+  if(window.screen&&screen.orientation&&screen.orientation.addEventListener)
+    screen.orientation.addEventListener("change",scheduleFit);
 
   /* ---- 場景狀態 ---- */
   var curLine=setupLine;
@@ -3052,6 +3093,7 @@ function init3D(){
   var tmpColor=new THREE.Color();
 
   function update3D(dt,now){
+    fitViewport(false); /* 看門狗：旋轉後尺寸一穩定，下一幀就校正，不依賴事件補發 */
     var pos=G?G.pos:0;
     var kmh=G?Math.abs(G.v)*3.6:0;
     var env=envInfo();
@@ -3283,7 +3325,7 @@ function init3D(){
     camera.rotation.order="YXZ";
     if(viewMode==="cab"){
       // 直式：相機置中後移，目的地牌與三面螢幕完整入鏡、不被 HUD 壓住
-      if(innerWidth<innerHeight) camera.position.set(0.15+swayX,2.55+bobY,4.15);
+      if(viewW<viewH) camera.position.set(0.15+swayX,2.55+bobY,4.15);
       else camera.position.set(0.5+swayX,2.5+bobY,3.55);
       camera.rotation.y=lookYaw+curveYaw;
       camera.rotation.x=-0.045+lookPitch+nod;
@@ -3304,7 +3346,7 @@ function init3D(){
       camera.rotateX(lookPitch*0.6);
       camera.rotation.z+=curveRoll*0.3;
     }
-    var baseFov=viewMode==="platform"?(innerWidth<innerHeight?72:54):(innerWidth<innerHeight?88:64);
+    var baseFov=viewMode==="platform"?(viewW<viewH?72:54):(viewW<viewH?88:64);
     var targetFov=baseFov+(reducedMotion||viewMode!=="cab"?0:speedFrac*7);
     if(Math.abs(camera.fov-targetFov)>0.08){
       camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*3);
