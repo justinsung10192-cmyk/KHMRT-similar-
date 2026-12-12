@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05070a">
 <link rel="icon" href="data:,">
 <title>高雄捷運模擬器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,8 +20,8 @@
   --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:#05070a;color:var(--ink);overflow:hidden;
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#05070a;color:var(--ink);overflow:hidden;position:fixed;inset:0;touch-action:none;
   font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
 button,select,input{font:inherit}
 button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;color:var(--ink)}
@@ -32,7 +36,7 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 .hud button{pointer-events:auto}
 .chip{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);
   box-shadow:0 6px 24px rgba(0,0,0,.35)}
-#hudLeft{top:calc(10px + env(safe-area-inset-top,0px));left:10px;padding:9px 13px;max-width:min(46vw,380px)}
+#hudLeft{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));padding:9px 13px;max-width:min(46vw,380px)}
 #hudLeft .row1{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1rem;white-space:nowrap}
 .dot{width:26px;height:26px;flex:none;border-radius:50%;background:var(--accent);display:grid;place-items:center;
   font-size:.85rem;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
@@ -46,7 +50,7 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 .lamp.on-red{color:#fff;background:var(--danger);border-color:var(--danger)}
 .lamp.on-yellow{color:#231a00;background:var(--yellow);border-color:var(--yellow)}
 
-#hudRight{top:calc(10px + env(safe-area-inset-top,0px));right:10px;display:flex;gap:8px;align-items:flex-start}
+#hudRight{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;gap:8px;align-items:flex-start}
 #speedChip{padding:7px 14px 9px;text-align:center;min-width:104px}
 #speedChip .sp{font-family:var(--mono);font-weight:700;font-size:2.15rem;line-height:1}
 #speedChip .sp small{font-size:.72rem;color:var(--muted)}
@@ -63,10 +67,10 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 #hudBtns{display:flex;flex-direction:column;gap:7px}
 
 #announceBar{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
-  max-width:min(52vw,640px);text-align:center;pointer-events:none}
+  max-width:min(46vw,560px);text-align:center;pointer-events:none}
 #announce{display:inline-block;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);color:#fff;
   border-radius:999px;padding:7px 18px;font-weight:800;font-size:clamp(.84rem,2.2vw,1.02rem);backdrop-filter:blur(5px)}
-#pids{margin-top:6px;display:inline-block;background:rgba(0,0,0,.72);border-radius:9px;padding:4px 12px;
+#pids{margin-top:6px;display:none;background:rgba(0,0,0,.72);border-radius:9px;padding:4px 12px;
   color:#ff9f1a;font-weight:800;font-size:.82rem;letter-spacing:.03em}
 #pidsDoor{color:#0b0e13;background:var(--yellow);border-radius:6px;padding:1px 8px;margin-left:8px;font-size:.76rem;white-space:nowrap}
 #warnBox{top:24%;left:50%;transform:translateX(-50%);display:none}
@@ -76,7 +80,7 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 @media(prefers-reduced-motion:reduce){#warnBox span{animation:none}}
 
 /* stopping gauge */
-#gauge{left:10px;bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+#gauge{left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   width:min(330px,44vw);padding:8px 12px 10px}
 #gauge .glabel{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:var(--muted);font-weight:700;margin-bottom:5px}
 #gauge .glabel b{color:var(--ink);font-family:var(--mono);text-align:right}
@@ -88,7 +92,8 @@ body:not(.driving) #gauge,body:not(.driving) #deck{display:none!important}
 #miniStats b{color:var(--ink);font-family:var(--mono)}
 
 /* ---------- bottom control deck ---------- */
-#deck{position:fixed;z-index:12;left:50%;transform:translateX(-50%);
+#deck{position:fixed;z-index:12;left:50%;transform:translateX(-50%);touch-action:none;
+  padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));
   bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   display:flex;align-items:stretch;gap:10px;padding:10px 12px;max-width:calc(100vw - 16px)}
 .deckbtn{border-radius:14px;border:1px solid var(--line);background:rgba(28,36,48,.9);font-weight:900;
@@ -219,20 +224,21 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 
 /* ---------- mobile ---------- */
 @media(max-width:760px){
-  #hudLeft{max-width:47vw;padding:7px 9px}
+  #hudLeft{max-width:57vw;padding:7px 9px}
   #hudRight{max-width:50vw;flex-wrap:wrap;justify-content:flex-end;gap:6px}
   #hudBtns{flex-direction:row;gap:5px}
   #hudBtns .iconbtn{min-height:36px!important;padding:5px 8px!important;font-size:.76rem!important}
   #hudLeft .row1{font-size:.9rem}
   #destLabel{display:none}
-  #hudNext{font-size:.84rem}
+  #hudNext{font-size:.8rem}
   #announceBar{top:calc(122px + env(safe-area-inset-top,0px));max-width:94vw}
+  #announce{border-radius:16px;padding:6px 13px;font-size:.86rem;line-height:1.45}
   #pids{display:none}
   #speedChip{min-width:82px;padding:5px 10px 7px}
   #speedChip .sp{font-size:1.65rem}
   #limitSign{width:48px;height:48px;border-width:6px;font-size:1rem}
   #hudBtns .iconbtn{min-height:40px;padding:6px 10px;font-size:.84rem}
-  #gauge{bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(240px,62vw)}
+  #gauge{bottom:calc(232px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:8px;right:8px;width:auto;padding:6px 11px 8px}
   #miniStats{display:none}
   #deck{gap:7px;padding:8px;left:8px;right:8px;transform:none;justify-content:space-between;flex-wrap:wrap}
   #deckSide{flex-direction:row;width:100%}
@@ -241,16 +247,79 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
   .btn-power,.btn-brake{min-width:64px}
   #notchBox{min-width:0;flex:1}
   .notchseg{font-size:.62rem;padding:4px 0}
-  #deckSide .deckbtn{padding:4px 8px;font-size:.8rem}
+  #deckSide .deckbtn{padding:4px 4px;font-size:.78rem;white-space:nowrap}
   #setupPanel{left:12px;right:12px;top:auto;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:none;width:auto;padding:16px;max-height:78dvh}
   #setupPanel h1{font-size:1.25rem}
   .sheet .row2{grid-template-columns:1fr}
 }
+/* 手機橫式（主要適配）：左右拇指區、HUD 極簡、選單完整可見 */
+@media(orientation:landscape) and (max-height:540px){
+  #hudLeft{top:calc(6px + env(safe-area-inset-top,0px));max-width:300px;padding:6px 10px}
+  #hudLeft .row1{font-size:.9rem}
+  #destLabel{display:none}
+  #hudNext{font-size:.85rem;margin-top:2px}
+  #lampRow{margin-top:4px}
+  #lampSignal{display:none}
+  #hudRight{top:calc(6px + env(safe-area-inset-top,0px));gap:6px}
+  #speedChip{min-width:84px;padding:4px 10px 6px}
+  #speedChip .sp{font-size:1.55rem}
+  #limitSign{width:48px;height:48px;border-width:6px;font-size:1rem}
+  #hudBtns{flex-direction:row;gap:5px}
+  #hudBtns .iconbtn{min-height:40px;padding:5px 8px;font-size:.78rem}
+  #announceBar{top:calc(6px + env(safe-area-inset-top,0px));max-width:40vw}
+  #announce{font-size:.85rem;padding:5px 13px;border-radius:999px}
+  #gauge{left:calc(8px + env(safe-area-inset-left,0px));
+    bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:252px;padding:5px 10px 7px}
+  #gauge .glabel{font-size:.68rem;margin-bottom:3px}
+  #miniStats{display:none}
+  #deck{left:calc(6px + env(safe-area-inset-left,0px));right:calc(6px + env(safe-area-inset-right,0px));
+    transform:none;justify-content:space-between;gap:8px;
+    padding-top:7px;padding-bottom:7px;max-width:none}
+  .deckbtn{min-height:64px;padding:6px 10px}
+  .btn-power,.btn-brake{min-width:82px}
+  #btnDoor{min-width:72px}
+  #notchBox{flex:1;max-width:360px;min-width:180px}
+  #deckSide{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #deckSide .deckbtn{min-height:44px;padding:4px 8px;font-size:.8rem;white-space:nowrap}
+  #setupPanel{left:calc(12px + env(safe-area-inset-left,0px));width:min(440px,54vw);
+    max-height:calc(100dvh - 14px);padding:13px 16px}
+  #setupPanel h1{font-size:1.18rem}
+  #setupPanel .tagline{display:none}
+  .linetabs{margin-bottom:8px}
+  .linetab{padding:8px;min-height:42px}
+  .selrow select,.scale-row select{min-height:42px;padding:8px}
+  .swapbtn{height:42px}
+  .scale-row{margin-top:8px}
+  .presets{margin:9px 0;gap:6px}
+  .preset{min-height:34px;padding:6px 10px;font-size:.8rem}
+  .startbtn{padding:11px;min-height:48px;font-size:1.05rem}
+  .bestline{margin-top:6px;font-size:.78rem}
+  .setupfoot{margin-top:8px}
+  .setupfoot button{min-height:40px}
+  #drawer{width:min(380px,60vw)}
+}
+/* 直式提示轉橫式（可關閉，不阻擋遊玩） */
+#rotateHint{display:none}
+@media(orientation:portrait) and (max-width:640px){
+  body:not(.driving) #rotateHint{display:flex}
+}
+#rotateHint{position:fixed;z-index:25;top:calc(10px + env(safe-area-inset-top,0px));left:50%;
+  transform:translateX(-50%);align-items:center;gap:9px;width:min(372px,calc(100vw - 20px));
+  background:var(--glass2);border:1px solid var(--yellow);border-radius:14px;
+  padding:9px 12px;font-size:.86rem;font-weight:800;backdrop-filter:blur(8px)}
+#rotateHint span{flex:1;line-height:1.45}
+#rotateHint button{border:1px solid var(--line);background:rgba(255,255,255,.08);
+  border-radius:9px;min-height:38px;padding:6px 11px;font-weight:800;white-space:nowrap}
+#rotateHint .rh-close{min-width:38px;padding:6px 8px}
 </style>
 </head>
 <body>
 <div id="gl" aria-label="第一人稱駕駛艙 3D 畫面（可拖曳環顧）"></div>
+<div id="rotateHint" role="note"><span>建議轉為橫式遊玩，視野與操作最佳</span>
+  <button type="button" id="btnFsHint">⛶ 全螢幕橫式</button>
+  <button type="button" class="rh-close" id="btnRotateClose" aria-label="關閉橫式提示">✕</button></div>
 
 <div id="glFallback"><div class="box">
   <h2>3D 畫面載入失敗</h2>
@@ -288,6 +357,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
     <button class="iconbtn" id="btnInfo" type="button">☰ 資訊</button>
     <button class="iconbtn" id="btnPause" type="button" aria-pressed="false">⏸ 暫停</button>
     <button class="iconbtn" id="btnMute" type="button" aria-pressed="false">🔊 音效</button>
+    <button class="iconbtn" id="btnFs" type="button" aria-label="全螢幕">⛶</button>
   </div>
 </div>
 
@@ -295,7 +365,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
 <div class="hud chip" id="gauge">
   <div class="glabel"><span>停車位置</span><b id="gText">尚未發車</b></div>
   <div class="gtrack"><div class="gzone" id="gZone"></div><div class="gperfect" id="gPerfect"></div><div class="gmark" id="gMark"></div></div>
-  <div id="miniStats"><span>乘客 <b id="hPax">0</b> 人</span><span>舒適/安全 <b id="hScore">100 / 100</b></span><span>拖曳畫面可環顧</span></div>
+  <div id="miniStats"><span>車上乘客 <b id="hPax">0</b> 人</span><span>舒適/安全 <b id="hScore">100 / 100</b></span><span>拖曳畫面可環顧</span></div>
 </div>
 
 <!-- 底部中央：駕駛控制 -->
@@ -331,7 +401,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
   <div class="scale-row"><label>行程節奏（站距縮放，站距本身為真實公里數）
     <select id="selScale">
       <option value="0.5" selected>標準駕駛（站距 ×0.5）</option>
-      <option value="1">真實站距（×1.0，紅線全程約 60 分鐘）</option>
+      <option value="1">真實站距（×1.0，紅線全程約 48 分鐘）</option>
       <option value="0.3">快速體驗（站距 ×0.3）</option>
     </select></label></div>
   <div class="presets" id="presets"></div>
@@ -340,11 +410,12 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
   <div class="setupfoot">
     <button type="button" id="btnSetupInfo">教學與設定</button>
     <button type="button" id="btnSetupAbout">復刻完整度</button>
+    <button type="button" id="btnFsSetup">⛶ 全螢幕</button>
   </div>
 </section>
 
 <!-- 資訊抽屜 -->
-<aside id="drawer" aria-label="資訊面板">
+<aside id="drawer" aria-label="資訊面板" inert aria-hidden="true">
   <div id="drawerHead"><b>資訊與設定</b><button class="iconbtn" id="btnDrawerClose" type="button">✕ 關閉</button></div>
 
   <h2>視點與環境</h2>
@@ -367,7 +438,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
       <option value="rain">雨天</option>
     </select></label>
   </div>
-  <p class="note">一人乘務流程：停妥 → 開門 → 乘客上下車 → 看月台監視螢幕確認月台安全 → 關門 → 出發。手柄段位、車門與警告會觸發手機震動回饋（裝置支援時）。</p>
+  <p class="note">一人乘務流程：停妥 → 開門（月台門同步開啟）→ 乘客上下車 → 看月台監視螢幕確認月台安全 → 關門 → 出發。開啟此面板時行程會自動暫停，關閉後繼續。手柄段位、車門與警告會觸發手機震動回饋（裝置支援時）。</p>
 
   <h2>畫質分級</h2>
   <select id="qualitySel" aria-label="畫質分級">
@@ -383,7 +454,7 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
     <li>選路線與起訖站，按<b>開始駕駛</b>。列車停在月台、車門開啟，乘客上下車完成後按 <b>D 關門</b>。</li>
     <li>關門後推<b>動力檔 P1–P4</b> 加速（W 鍵或 ▲ 按鈕）。檔位跳太快會晃，扣舒適度。</li>
     <li>盯著右上<b>限速牌</b>與停車儀表：ATP 減速曲線會隨距站距離降低限速，提前收油、漸進煞車（S 鍵）。超速警告扣分，嚴重超速 ATP 自動介入煞車。</li>
-    <li>把列車停進<b>綠色月台範圍</b>，越靠近中心分數越高。停妥後按 <b>D 開門</b>，等上下車完成再關門發車。</li>
+    <li>把列車停進<b>綠色月台範圍</b>並對準 <b>S 停車標</b>，越靠近中心分數越高、月台門越能對齊車門。停妥後按 <b>D 開門</b>，等上下車完成再關門發車。</li>
     <li>過站不停、停太遠、誤點、急加速急煞都會扣分。終點站開門完成後結算 <b>S/A/B/C</b> 評價。</li>
   </ol>
   <p class="keys">鍵盤：<kbd>W</kbd>/<kbd>S</kbd> 或 <kbd>↑</kbd>/<kbd>↓</kbd> 調手柄、<kbd>空白鍵</kbd> 強力煞車、
@@ -417,6 +488,21 @@ footer{color:#68778c;font-size:.76rem;line-height:1.65;margin-top:18px}
       <button type="button" id="btnTurnback" class="primary">終點折返發車</button>
       <button type="button" id="btnAgain">再玩一次</button>
       <button type="button" id="btnChangeRoute">換路線</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="fsHelpModal" role="dialog" aria-modal="true" aria-labelledby="fsHelpTitle">
+  <div class="sheet" style="text-align:left">
+    <h2 id="fsHelpTitle" style="text-align:center">全螢幕橫式遊玩</h2>
+    <div class="sub" style="text-align:center">此瀏覽器不支援網頁全螢幕（iPhone Safari 常見），無法直接進入全螢幕。</div>
+    <ol style="color:var(--muted);line-height:1.9;font-size:.95rem;margin:0 0 16px;padding-left:1.4em">
+      <li>點瀏覽器下方<b style="color:var(--ink)">分享</b>按鈕</li>
+      <li>選<b style="color:var(--ink)">加入主畫面</b></li>
+      <li>從主畫面圖示開啟，將以全螢幕啟動；再把手機轉為橫式</li>
+    </ol>
+    <div class="row2" style="grid-template-columns:1fr">
+      <button type="button" id="btnFsHelpClose" class="primary">知道了</button>
     </div>
   </div>
 </div>
@@ -493,6 +579,7 @@ var TYPE_NAME={u:"地下站",e:"高架站",g:"平面站"};
 var PLAT_NAME={i:"島式月台",s:"側式月台"};
 // 右側行車：島式月台在行進方向左側、側式月台在右側
 function doorSideOf(st){ return st.platform==="i" ? "left" : "right"; }
+var TRAIN_DOORS=[4.9,11.4,17.9,26.3,32.8,39.3,47.7,54.2,60.7];
 var PRESETS = [
  {label:"美麗島 → 左營",line:"red",from:"R10",to:"R16"},
  {label:"小港 → 美麗島",line:"red",from:"R3",to:"R10"},
@@ -602,12 +689,19 @@ PRESETS.forEach(function(p){
 });
 
 /* ============ 抽屜 ============ */
+var drawerAutoPaused=false;
 function openDrawer(about){
-  $("drawer").classList.add("open");
+  var d=$("drawer"); d.classList.add("open"); d.removeAttribute("inert"); d.setAttribute("aria-hidden","false");
+  if(G&&!G.finished&&!G.paused){ drawerAutoPaused=true; setPaused(true); }
   if(about) setTimeout(function(){ $("aboutHead").scrollIntoView({behavior:"smooth"}); },60);
 }
-function closeDrawer(){ $("drawer").classList.remove("open"); }
-$("btnInfo").onclick=function(){ $("drawer").classList.toggle("open"); };
+function closeDrawer(){
+  var d=$("drawer"); d.classList.remove("open"); d.setAttribute("inert",""); d.setAttribute("aria-hidden","true");
+  if(drawerAutoPaused){ drawerAutoPaused=false; if(G&&!G.finished){ setPaused(false); announce("繼續駕駛"); } }
+}
+$("btnInfo").onclick=function(){
+  if($("drawer").classList.contains("open")) closeDrawer(); else openDrawer(false);
+};
 $("btnDrawerClose").onclick=closeDrawer;
 $("btnSetupInfo").onclick=function(){ openDrawer(false); };
 $("btnSetupAbout").onclick=function(){ openDrawer(true); };
@@ -615,41 +709,55 @@ $("btnSetupAbout").onclick=function(){ openDrawer(true); };
 /* ============ 行程建立 ============ */
 function startTrip(){
   var fromCode=$("selFrom").value, toCode=$("selTo").value;
-  if(fromCode===toCode){ announce("起始站與終點站相同，請重新選擇"); return; }
+  if(fromCode===toCode){
+    $("bestLine").innerHTML='<b style="color:var(--danger)">起始站與終點站相同，請重新選擇</b>';
+    announce("起始站與終點站相同，請重新選擇");
+    return;
+  }
   initAudio();
   var L=LINES[setupLine], st=L.stations;
   var iFrom=st.findIndex(function(s){return s[0]===fromCode});
   var iTo=st.findIndex(function(s){return s[0]===toCode});
   var dir = iTo>iFrom?1:-1;
   var scale=parseFloat($("selScale").value)||0.5;
-  var trip=[], pos=0, sched=15;
+  var trip=[], pos=0, sched=0;
+  var ORIGIN_DWELL=10, DWELL=15;
+  function schedRunTime(d){
+    var vmax=16.5*Math.sqrt(scale), a=0.65;
+    return d < vmax*vmax/a ? 2*Math.sqrt(d/a) : d/vmax + vmax/a;
+  }
   for(var i=iFrom;;i+=dir){
     var s=st[i];
     var entry={code:s[0],name:s[1],en:s[2],km:s[3],type:s[4],platform:s[5],note:s[6],
       elevated:s[4]!=="u",pos:pos,segKmFromPrev:0,
-      schedArrival:(trip.length===0?0:sched), state:"pending", stopScore:null, delay:null,
+      schedArrival:(trip.length===0?0:sched),
+      schedDeparture:(trip.length===0?ORIGIN_DWELL:sched+DWELL),
+      state:"pending", stopScore:null, delay:null,
       waiting:makeWaiting()};
     trip.push(entry);
     if(i===iTo) break;
     var km=segDistKm(setupLine, Math.min(i,i+dir));
     var d=km*1000*scale;
     pos+=d;
-    sched += d/11.7 + 12*scale + 6;
-    if(i+dir!==iTo) sched += Math.max(10,20*scale);
+    sched = entry.schedDeparture + schedRunTime(d);
     trip[trip.length-1].segKmNext=km;
   }
   for(var j=1;j<trip.length;j++) trip[j].segKmFromPrev=trip[j-1].segKmNext||0;
   trip[0].state="current";
   G={
     line:setupLine, trip:trip, dir:dir,
-    pos:0, v:0, notch:0, doorsOpen:true, exchange:7, exchangeDone:false,
+    pos:0, v:0, notch:0, doorsOpen:true, doorClosed:false, doorClosing:0, doorOpening:0,
+    tractionLock:false, finishPending:false, finishTimer:0, exchangeWait:0, doorErrorCooldown:0,
+    vmax:80*Math.sqrt(scale), prevRem:null,
+    exchange:7, exchangeDone:false,
     targetIdx:1, currentIdx:0, elapsed:0, paused:false, finished:false,
     emergency:false, reverse:false, atp:false,
     pax:rand(60,140), boarded:0, alighted:0,
     comfort:100, overspeedSec:0, doorErrors:0, leftBehind:0, missed:0, emgCount:0,
     prevAccel:0, jerkCooldown:0, warnCooldown:0, interlockCooldown:0, squealCooldown:0,
     announced500:false, announcedArrive:false, passTrain:null, passTimer:rand(25,45),
-    lastExchangeMsg:"", scale:scale, accelNow:0, jointMark:0, departed:false
+    lastExchangeMsg:"", scale:scale, accelNow:0, jointMark:0, departed:false,
+    hudTimer:0, leftBehindIdx:-1, notchJumpCooldown:0
   };
   var board=rand(25,70); G.pax+=board; G.boarded+=board;
   G.lastExchangeMsg="上車 "+board+" 人";
@@ -662,15 +770,17 @@ function startTrip(){
   setNotch(0,true);
   clearLog();
   log("行程開始","<b>"+trip[0].code+" "+trip[0].name+"</b> → <b>"+trip[trip.length-1].code+" "+trip[trip.length-1].name+"</b>，共 "+(trip.length-1)+" 站","good");
-  broadcastEvent("origin",trip[1],"本站 "+trip[0].name+"，乘客上車中。完成後請關門發車，下一站 "+trip[1].name);
+  broadcastEvent("origin",trip[1],"本站 "+trip[0].name+"，乘客上車中。完成後請關門發車，下一站 "+trip[1].name,trip[0]);
+  if(window.innerHeight>window.innerWidth&&window.innerWidth<640)
+    setTimeout(function(){ if(G&&!G.finished) announce("建議轉為橫式遊玩，視野與操作最佳"); },2600);
   sndChime();
   renderRouteStrip();
   updateHUD();
   if(window.__sceneReset) window.__sceneReset();
 }
 function makeWaiting(){
-  var arr=[], n=rand(12,16);
-  for(var i=0;i<n;i++) arr.push({off:rand(-58,16),side:Math.random()<0.78?1:-1,
+  var arr=[], n=rand(11,15), doorZ=TRAIN_DOORS.slice(0,6);
+  for(var i=0;i<n;i++) arr.push({off:doorZ[i%6]+rand(-3.5,3.5),
     hue:rand(0,360),ph:Math.random()*6.28,h:0.92+Math.random()*0.16,
     bag:Math.random()<0.55,hat:Math.random()<0.25,seated:Math.random()<0.18});
   return arr;
@@ -696,8 +806,16 @@ $("timeSel").addEventListener("change",function(e){ envTime=e.target.value; });
 $("weatherSel").addEventListener("change",function(e){ envWeather=e.target.value; });
 function setNotch(n,silent){
   n=Math.max(-4,Math.min(4,n));
-  if(G&&G.notch!==n&&!silent) vibrate(n===0?18:12);
-  if(G) G.notch=n;
+  if(G&&G.notch!==n&&!silent){
+    vibrate(n===0?18:12);
+    if(Math.abs(n-G.notch)>=3&&Math.abs(G.v)>2&&G.notchJumpCooldown<=0){
+      var jumpPenalty=2+Math.abs(n-G.notch);
+      G.comfort=Math.max(0,G.comfort-jumpPenalty);
+      G.notchJumpCooldown=1.5;
+      log("手柄跳檔","檔位一次跳 "+Math.abs(n-G.notch)+" 段，列車晃動，舒適度 -"+jumpPenalty,"bad");
+    }
+  }
+  if(G){ G.notch=n; if(n===0) G.tractionLock=false; }
   $("notchSlider").value=n;
   renderNotch();
 }
@@ -711,80 +829,109 @@ function renderNotch(){
   }
   $("notchScale").innerHTML=html;
 }
-$("btnNotchUp").onclick=function(){ initAudio(); if(G&&!G.finished) setNotch(G.notch+1); };
-$("btnNotchDown").onclick=function(){ initAudio(); if(G&&!G.finished) setNotch(G.notch-1); };
-$("notchSlider").addEventListener("input",function(e){ if(G) setNotch(parseInt(e.target.value,10)); });
+$("btnNotchUp").onclick=function(){ initAudio(); if(G&&!G.finished&&!G.paused) setNotch(G.notch+1); };
+$("btnNotchDown").onclick=function(){ initAudio(); if(G&&!G.finished&&!G.paused) setNotch(G.notch-1); };
+$("notchSlider").addEventListener("input",function(e){
+  if(!G||G.finished||G.paused){ e.target.value=G?G.notch:0; return; }
+  setNotch(parseInt(e.target.value,10));
+});
 
 function toggleDoors(){
   if(!G||G.finished||G.paused) return;
   initAudio();
+  if(G.doorClosing>0){
+    // 關門過程中按 D：取消關門，重新開啟
+    G.doorClosing=0; G.doorsOpen=true; G.doorClosed=false; G.doorOpening=0.8;
+    announce("車門重新開啟");
+    sndDoorBeep(); updateHUD(); return;
+  }
   if(G.doorsOpen){
-    if(!G.exchangeDone && G.exchange>0.5){
-      G.leftBehind++; G.comfort=Math.max(0,G.comfort-2);
-      log("提早關門","還有乘客未完成上下車，扣服務分","bad");
-      announce("車門關閉中，請勿靠近車門");
-    }else{
-      broadcastEvent("door_close",target(),"車門即將關閉，請勿靠近車門。下一站 "+(target()?target().name:"—"));
+    var atFinal=G.currentIdx===G.trip.length-1;
+    if(!G.exchangeDone && G.exchange>1.5){
+      if(G.leftBehindIdx!==G.currentIdx){
+        G.leftBehindIdx=G.currentIdx;
+        G.leftBehind++; G.comfort=Math.max(0,G.comfort-4);
+        log("提早關門被阻止","上下車尚未完成，車門保持開啟，服務分受損","bad");
+      }
+      announce("⚠ 上下車尚未完成，無法關門（剩 "+Math.ceil(G.exchange)+" 秒）");
+      sndWarn(); vibrate(60);
+      updateHUD(); return;
     }
-    G.doorsOpen=false; sndDoorBeep(); vibrate([30,40,30]);
-    if(G.currentIdx===G.trip.length-1 && G.exchangeDone){ finishTrip(); }
+    if(!G.exchangeDone && G.exchange>0.2){
+      G.comfort=Math.max(0,G.comfort-2);
+      log("提早關門","乘客剛完成上下車即關門，舒適度 -2","bad");
+    }
+    G.doorsOpen=false; G.doorClosed=false; G.doorClosing=2.2; G.exchangeWait=0;
+    if(G.notch>0) G.tractionLock=true;
+    announce("車門關閉中，請勿靠近車門");
+    sndDoorBeep(); vibrate([30,40,30]);
   }else{
     if(Math.abs(G.v)>0.05){
-      G.doorErrors++;
+      if(G.doorErrorCooldown<=0){ G.doorErrors++; G.doorErrorCooldown=2; }
       announce("⚠ 列車行駛中，無法開門！"); sndWarn();
       log("開門錯誤","行駛中嘗試開門","bad");
       return;
     }
     var t=target(), cur=G.trip[G.currentIdx];
-    var nearTarget = t && Math.abs(t.pos-G.pos)<=45 && t.state!=="served";
-    var nearCurrent = cur && Math.abs(cur.pos-G.pos)<=45;
+    var rem=t?t.pos-G.pos:0;
+    var nearTarget = t && t.state==="pending" && Math.abs(rem)<=20;
+    var nearCurrent = cur && Math.abs(cur.pos-G.pos)<=20;
     if(!nearTarget && !nearCurrent){
-      G.doorErrors++;
-      var rem=t?Math.round(t.pos-G.pos):0;
-      announce("⚠ 未對準月台，無法開門（距"+(t?t.name:"")+" "+rem+" 公尺）"); sndWarn();
-      log("開門錯誤","未在月台範圍內嘗試開門","bad");
-      return;
+      if(G.doorErrorCooldown<=0){ G.doorErrors++; G.doorErrorCooldown=2; }
+      var msg;
+      if(t&&rem>20) msg="⚠ 未對準月台，無法開門：距"+t.name+"還有 "+Math.round(rem)+" 公尺，請前進對位（容許 ±20m）";
+      else if(t&&rem<-20) msg="⚠ 過站 "+Math.round(-rem)+" 公尺，無法開門：請切換退行，退回對位（容許 ±20m）";
+      else msg="⚠ 未對準月台，無法開門（容許 ±20m）";
+      announce(msg); sndWarn(); vibrate(60);
+      log("開門被拒",msg.replace("⚠ ",""),"bad");
+      updateHUD(); return;
     }
-    G.doorsOpen=true; sndDoorBeep(); vibrate(35);
+    G.doorsOpen=true; G.doorClosed=false; G.doorOpening=1.1;
+    if(G.notch>0) G.tractionLock=true;
+    sndDoorBeep(); vibrate(35);
     if(nearTarget){ serveStation(t); }
     else{
-      G.exchange=5; G.exchangeDone=false;
-      announce("車門開啟");
+      if(G.exchangeDone){ G.exchange=0; }
+      else if(G.exchange<1){ G.exchange=4; }
+      announce(G.exchangeDone?"車門開啟（上下車已完成）":"車門開啟，乘客上下車中");
     }
   }
   updateHUD();
 }
 function serveStation(t){
   var offset=Math.abs(t.pos-G.pos);
-  var score = offset<=3?100:offset<=8?88:offset<=16?72:offset<=28?52:34;
+  var score = offset<=2?100:offset<=5?92:offset<=10?78:offset<=15?60:42;
   t.stopScore=score; t.state="served";
   t.delay=G.elapsed - t.schedArrival;
   G.currentIdx=G.targetIdx;
   var isFinal = G.targetIdx===G.trip.length-1;
   var alight = isFinal? G.pax : Math.min(G.pax, rand(15,90));
-  var board = isFinal? 0 : rand(15,95);
+  var board = isFinal? 0 : Math.min(rand(15,95), Math.max(0,680-(G.pax-alight)));
   G.pax = G.pax - alight + board;
   G.alighted+=alight; G.boarded+=board;
   G.lastExchangeMsg="下車 "+alight+" 人"+(isFinal?"":"、上車 "+board+" 人");
-  G.exchange = 6 + Math.min(6,(alight+board)/28);
+  G.exchange = isFinal ? 4+Math.min(4,alight/45) : 5+Math.min(5,(alight+board)/30);
   G.exchangeDone=false;
   var delayTxt = Math.abs(t.delay)<8?"準點":(t.delay>0?"晚點 "+Math.round(t.delay)+" 秒":"提早 "+Math.round(-t.delay)+" 秒");
   log(t.code+" "+t.name+" 到站","停車誤差 "+offset.toFixed(1)+" m（"+score+" 分）・"+delayTxt+"・"+G.lastExchangeMsg,
       score>=72?"good":(score>=52?"":"bad"));
+  var lineEnds=LINES[G.line].stations;
+  var isLineEnd=t.code===lineEnds[0][0]||t.code===lineEnds[lineEnds.length-1][0];
   broadcastEvent(G.targetIdx===G.trip.length-1?"terminal":"arrive",t,
-    t.name+"站到了"+(t.note?"，"+t.note:"")+"。"+(doorSideOf(t)==="left"?"左側開門":"右側開門")+"，請小心月台間隙");
+    (isFinal?(isLineEnd?"終點站 ":"本站 "):"")+t.name+"站到了"+(isFinal&&!isLineEnd?"，本班車終點":"")+(t.note?"，"+t.note:"")+"。"+(doorSideOf(t)==="left"?"左側開門":"右側開門")+"，請小心月台間隙");
   sndChime();
   if(!isFinal){
     G.targetIdx++;
     G.announced500=false; G.announcedArrive=false;
+    updateStationInfo(target());
   }
   renderRouteStrip();
 }
 $("btnDoor").onclick=toggleDoors;
-$("btnHorn").onclick=function(){ initAudio(); sndHorn(); if(G) log("警笛","嗶——",""); };
+$("btnHorn").onclick=function(){ initAudio(); if(G&&G.paused) return; sndHorn(); if(G&&!G.finished) log("警笛","嗶——",""); };
 $("btnEmg").onclick=function(){ emergencyBrake(true); };
 function emergencyBrake(manual){
-  if(!G||G.finished||Math.abs(G.v)<0.1) return;
+  if(!G||G.finished||(manual&&G.paused)||Math.abs(G.v)<0.1) return;
   if(!G.emergency){
     G.emergency=true; G.emgCount++;
     G.comfort=Math.max(0,G.comfort-9);
@@ -795,16 +942,21 @@ function emergencyBrake(manual){
   setNotch(-4);
 }
 $("btnReverse").onclick=function(){
-  if(!G||G.finished) return;
+  if(!G||G.finished||G.paused) return;
   if(Math.abs(G.v)>0.05){ announce("⚠ 列車未停妥，無法切換退行"); sndWarn(); return; }
   if(G.doorsOpen){ announce("⚠ 車門開啟中，無法退行"); sndWarn(); return; }
   G.reverse=!G.reverse; setNotch(0);
-  announce(G.reverse?"退行模式：推 P1–P2 低速後退對準月台（限速 10 km/h）":"已切回前進方向");
+  announce(G.reverse?"退行模式 ◀：推 P1–P2 低速後退對準月台（限速 10 km/h）":"已切回前進方向，手柄回 N");
   updateHUD();
 };
+function silenceEngine(){
+  if(AC&&engineGain) engineGain.gain.setTargetAtTime(0,AC.currentTime,0.08);
+  if(AC&&noiseGain) noiseGain.gain.setTargetAtTime(0,AC.currentTime,0.08);
+}
 function setPaused(p){
   if(!G) p=false;
   if(G) G.paused=p;
+  if(p) silenceEngine();
   $("btnPause").textContent=p?"▶ 繼續":"⏸ 暫停";
   $("btnPause").setAttribute("aria-pressed",p?"true":"false");
   if(p) announce("已暫停，按 ▶ 繼續駕駛");
@@ -828,6 +980,8 @@ $("btnTurnback").onclick=function(){
   log("終點折返","駕駛方向切換，往 "+G.trip[G.trip.length-1].name+" 發車","good");
 };
 function toMenu(){
+  silenceEngine();
+  drawerAutoPaused=false;
   G=null;
   document.body.classList.remove("driving");
   $("setupPanel").classList.remove("hidden");
@@ -840,18 +994,21 @@ function toMenu(){
   if(window.__sceneReset) window.__sceneReset();
 }
 document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT") {
     if(e.target.id!=="notchSlider") return;
   }
   var k=e.key.toLowerCase();
-  if(k==="i"){ $("drawer").classList.toggle("open"); return; }
-  if(k===" "){ e.preventDefault(); if(G&&!G.finished){ initAudio(); setNotch(-3);} return; }
+  if(k==="escape"){ if($("drawer").classList.contains("open")) closeDrawer(); return; }
+  if(k==="i"){ $("btnInfo").click(); return; }
+  if(k===" "){ e.preventDefault(); if(G&&!G.finished&&!G.paused){ initAudio(); setNotch(-3);} return; }
   if(k==="arrowup"||k==="arrowdown") e.preventDefault();
   if(!G||G.finished){
     if(k==="m") $("btnMute").click();
     return;
   }
   initAudio();
+  if(G.paused && k!=="p" && k!=="m" && k!=="c") return;
   if(k==="w"||k==="arrowup") setNotch(G.notch+1);
   else if(k==="s"||k==="arrowdown") setNotch(G.notch-1);
   else if(k==="d") toggleDoors();
@@ -868,10 +1025,19 @@ function announce(msg){ $("announce").textContent=msg; }
 /* 廣播事件點（文字版）：日後接真人語音檔時，依 type+station 播放對應音檔，
    語言順序國語→台語→客語→英語；目前僅顯示文字與提示音，不使用任何合成語音。 */
 var pidsState={zh:"歡迎搭乘高雄捷運模擬器",en:"Welcome to Kaohsiung MRT Simulator",door:"—",flip:false};
-function broadcastEvent(type,station,zhText){
+function broadcastEvent(type,station,zhText,doorStation){
   announce(zhText);
   if(station){
-    var side=doorSideOf(station);
+    var side=doorSideOf(doorStation||station);
+    var zhShort={
+      origin:"本站 "+(doorStation?doorStation.name:station.name)+"・下一站 "+station.name,
+      next:"下一站 "+station.name,
+      transfer:"下一站 "+station.name+(station.note?"・"+station.note:""),
+      arriving:"即將抵達 "+station.name,
+      arrive:"本站 "+station.name,
+      terminal:"終點站 "+station.name,
+      door_close:"車門關閉・下一站 "+station.name
+    };
     var enMap={
       origin:"Next station: "+station.en,
       next:"Next station: "+station.en,
@@ -881,7 +1047,7 @@ function broadcastEvent(type,station,zhText){
       terminal:"Terminal station: "+station.en+". Please take all your belongings.",
       door_close:"Doors closing. Next station: "+station.en
     };
-    pidsState.zh=zhText;
+    pidsState.zh=zhShort[type]||zhText;
     pidsState.en=enMap[type]||station.en;
     pidsState.door=(side==="left"?"左側開門":"右側開門")+" · "+(side==="left"?"Doors open on the left":"Doors open on the right");
   }
@@ -917,8 +1083,8 @@ function renderRouteStrip(){
   if(!G){ $("routeStrip").innerHTML=""; return; }
   $("routeStrip").innerHTML=G.trip.map(function(s,i){
     var cls="rchip";
-    if(s.state==="served"||i<G.currentIdx||(i===0&&G.currentIdx>0)) cls+=" done";
-    else if(s.state==="missed") cls+=" missed";
+    if(s.state==="missed") cls+=" missed";
+    else if(s.state==="served"||i<G.currentIdx||(i===0&&G.currentIdx>0)) cls+=" done";
     else if(i===G.targetIdx) cls+=" next";
     else if(i===G.currentIdx) cls+=" done";
     return '<span class="'+cls+'"><span class="code">'+s.code+'</span>'+s.name+'</span>';
@@ -931,26 +1097,32 @@ function renderRouteStrip(){
 var TRAIN={vmax:80,accel:1.0,brake:1.0,emg:1.3,jerk:0.85};
 function brakingCurveKmh(rem){
   if(rem<=0) return 0;
-  return Math.min(TRAIN.vmax, Math.sqrt(2*0.62*Math.max(0,rem-6))*3.6 + 4);
+  var vmax=G?G.vmax:TRAIN.vmax;
+  return Math.min(vmax, Math.sqrt(2*0.45*Math.max(0,rem-4))*3.6);
+}
+function suggestedSpeed(){
+  var t=target(), rem=remaining();
+  if(!t||rem<=0) return 0;
+  return Math.min(speedLimit(), brakingCurveKmh(rem));
 }
 function speedLimit(){
   if(!G) return 80;
   if(G.reverse) return 10;
   var t=target(), rem=remaining();
-  if(t && rem>0 && rem<900){
-    var curve=brakingCurveKmh(rem)+9;
-    if(rem<45) curve=Math.min(curve,22);
-    else if(rem<110) curve=Math.min(curve,38);
-    return Math.max(12,Math.min(TRAIN.vmax,Math.round(curve)));
+  if(t && rem<=0 && rem>-160) return 25;
+  if(t && rem>0 && rem<1200){
+    return Math.max(16,Math.round(Math.min(G.vmax,brakingCurveKmh(rem)+12)));
   }
-  return TRAIN.vmax;
+  var cur=G.trip[G.currentIdx];
+  if(cur&&cur.state==="missed"&&G.pos-cur.pos<160) return 35;
+  return Math.round(G.vmax);
 }
 function step(dt){
   if(!G||G.paused||G.finished) return;
   G.elapsed+=dt;
   var kmh=Math.abs(G.v)*3.6;
   var limit=speedLimit();
-  G.atp = kmh>limit+12 && !G.reverse;
+  G.atp = (kmh>limit+6 || (target()&&remaining()>0&&kmh>brakingCurveKmh(remaining())+20)) && !G.reverse && G.doorClosed;
   var targetAccel=0;
   if(G.emergency){
     targetAccel = -Math.sign(G.v)*TRAIN.emg;
@@ -960,21 +1132,24 @@ function step(dt){
     targetAccel = -Math.sign(G.v)*0.95;
     if(G.warnCooldown<=0){ announce("⚠ ATP 自動煞車介入：嚴重超速！"); sndWarn(); G.warnCooldown=1.2; }
   }else if(G.notch>0){
-    if(G.doorsOpen){
-      if(G.interlockCooldown<=0){ announce("⚠ 車門開啟中，動力已鎖定（車門聯鎖），請先關門"); sndWarn(); G.interlockCooldown=2.5; }
+    if(!G.doorClosed){
+      if(G.interlockCooldown<=0){ announce(G.doorClosing>0?"⚠ 車門關閉中，關門完成前不可出力":"⚠ 車門開啟中，動力已鎖定（車門聯鎖），請先關門"); sndWarn(); G.interlockCooldown=2.5; }
+    }else if(G.tractionLock){
+      if(G.interlockCooldown<=0){ announce("⚠ 請先將主控手柄回 N，再重新出力"); sndWarn(); G.interlockCooldown=2.5; }
     }else{
       var dirSign=G.reverse?-1:1;
       var pNotch=[0,0.32,0.58,0.82,1.0][G.notch];
-      var taper=kmh>52?Math.max(0.35,1-(kmh-52)/55):1;
+      var taperStart=52*Math.sqrt(G.scale);
+      var taper=kmh>taperStart?Math.max(0.35,1-(kmh-taperStart)/(55*Math.sqrt(G.scale))):1;
       targetAccel=dirSign*TRAIN.accel*pNotch*taper;
       if(G.reverse && kmh>9) targetAccel=0;
-      if(kmh>=TRAIN.vmax && !G.reverse) targetAccel=Math.min(targetAccel,0);
+      if(kmh>=G.vmax && !G.reverse) targetAccel=Math.min(targetAccel,0);
     }
   }else if(G.notch<0){
-    var bNotch=[0,0.28,0.52,0.78,1.0][-G.notch];
+    var bNotch=[0,0.35,0.58,0.82,1.0][-G.notch];
     targetAccel=-Math.sign(G.v)*TRAIN.brake*bNotch;
   }
-  var jerkRate=G.emergency?2.6:TRAIN.jerk;
+  var jerkRate=G.emergency?2.6:(G.atp?1.8:TRAIN.jerk);
   var dA=targetAccel-G.accelNow;
   var maxStep=jerkRate*dt;
   G.accelNow+=Math.max(-maxStep,Math.min(maxStep,dA));
@@ -995,10 +1170,10 @@ function step(dt){
   if((G.notch<0||G.emergency||G.atp) && vBefore!==0 && Math.sign(G.v)!==Math.sign(vBefore) && Math.abs(G.v)<0.4) G.v=0;
   if(G.v<0 && !G.reverse) G.v=0;
   G.pos+=G.v*dt;
-  if(G.pos< -80) G.pos=-80;
+  if(G.pos< -80){ G.pos=-80; if(G.v<0) G.v=0; }
   kmh=Math.abs(G.v)*3.6;
 
-  G.warnCooldown-=dt; G.interlockCooldown-=dt; G.squealCooldown-=dt;
+  G.warnCooldown-=dt; G.interlockCooldown-=dt; G.squealCooldown-=dt; G.notchJumpCooldown-=dt;
   var over = kmh>limit+2 && !G.doorsOpen;
   if(over){
     G.overspeedSec+=dt;
@@ -1019,18 +1194,55 @@ function step(dt){
     }
   }
   if(G.doorsOpen) G.departed=false;
-  if(G.doorsOpen && !G.exchangeDone){
+  if(G.doorOpening>0) G.doorOpening-=dt;
+  if(G.doorClosing>0){
+    G.doorClosing-=dt;
+    if(G.doorClosing<=0){
+      G.doorClosing=0; G.doorClosed=true;
+      var atFinalClose=G.currentIdx===G.trip.length-1;
+      if(atFinalClose){
+        announce("車門關閉完成，行程結束");
+        setTimeout(function(){ if(G&&!G.finished) finishTrip(); },900);
+      }else{
+        var nt2=target();
+        broadcastEvent("door_close",nt2,"車門關閉完成。下一站 "+(nt2?nt2.name:"—"),G.trip[G.currentIdx]);
+      }
+      sndChime();
+    }
+  }
+  if(G.doorsOpen && !G.exchangeDone && G.doorOpening<=0){
     G.exchange-=dt;
     if(G.exchange<=0){
-      G.exchangeDone=true; sndChime();
+      G.exchangeDone=true; G.exchangeWait=0; sndChime();
       var isFinal=G.currentIdx===G.trip.length-1;
       announce(isFinal?"終點站上下車完成，請確認月台安全後關門":"上下車完成（"+G.lastExchangeMsg+"），請看月台監視螢幕確認安全後關門發車"); vibrate(25);
       if(isFinal) setTimeout(function(){ if(G&&G.doorsOpen&&G.exchangeDone&&!G.finished) finishTrip(); },1600);
     }
   }
+  if(G.doorsOpen && G.exchangeDone){
+    G.exchangeWait+=dt;
+    if(G.exchangeWait>15 && G.currentIdx<G.trip.length-1){
+      G.exchangeWait=0;
+      announce("上下車已完成，請確認月台安全後關門發車（誤點累積中）");
+    }
+  }
+  G.doorErrorCooldown-=dt;
+  if(G.finishPending){
+    G.finishTimer+=dt;
+    if(Math.abs(G.v)<0.05||G.finishTimer>9){ G.finishPending=false; finishTrip(true); }
+  }
+  // 退行對位自動停車：退過對位點即自動煞停
+  var remNow=remaining();
+  if(G.reverse&&G.prevRem!==null&&G.prevRem<0&&remNow>=0&&Math.abs(G.v)>0.1){
+    setNotch(-3);
+    announce("已退回對位點，自動煞停。停妥後切回前進方向再開門");
+    sndChime();
+  }
+  G.prevRem=remNow;
   var t=target(), rem=remaining();
   if(t && !G.doorsOpen && G.v>0.5){
-    if(rem<520 && rem>300 && !G.announced500){
+    var segLen=t.pos-G.trip[G.currentIdx].pos;
+    if(rem<Math.min(520,segLen*0.55) && rem>120 && !G.announced500){
       G.announced500=true;
       broadcastEvent(t.note?"transfer":"next",t,"下一站，"+t.name+(t.note?"，"+t.note:"")+"。"+(doorSideOf(t)==="left"?"左側開門":"右側開門")+"，請提前準備下車");
       tone(784,0.3,"sine",0.12,0); tone(1047,0.4,"sine",0.12,0.2);
@@ -1040,24 +1252,27 @@ function step(dt){
       broadcastEvent("arriving",t,"即將抵達 "+t.name+"，請注意限速，準備停車");
     }
   }
-  if(t && rem<-70 && t.state!=="served"){
+  if(t && rem<-70 && t.state==="pending"){
     t.state="missed"; t.stopScore=0; G.missed++;
     log("過站不停",t.code+" "+t.name+" 未停靠，乘客無法上下車","bad");
     announce("⚠ 過站不停："+t.name+"！");
     sndWarn();
     if(G.targetIdx>=G.trip.length-1){
       emergencyBrake(false);
-      setTimeout(function(){ if(G&&!G.finished) finishTrip(true); },2500);
+      G.finishPending=true; G.finishTimer=0;
+      announce("⚠ 衝過終點站 "+t.name+"，緊急煞車中，停妥後結算");
       G.targetIdx=G.trip.length-1;
     }else{
       G.currentIdx=G.targetIdx;
       G.targetIdx++;
       G.announced500=false; G.announcedArrive=false;
+      var nt3=target();
+      if(nt3) broadcastEvent("next",nt3,"下一站，"+nt3.name+"。請注意限速，準備停車");
     }
     renderRouteStrip();
   }
   G.passTimer-=dt;
-  if(!G.passTrain && G.passTimer<=0 && kmh>15){
+  if(!G.passTrain && G.passTimer<=0){
     G.passTrain={z:320,speed:16+Math.random()*8};
     G.passTimer=rand(35,60);
   }
@@ -1071,14 +1286,15 @@ function step(dt){
     engineOsc.frequency.setTargetAtTime(42+Math.abs(G.v)*4.2+(G.notch>0?G.notch*9:0)+(G.notch<0&&Math.abs(G.v)>3?26:0),AC.currentTime,0.1);
     noiseGain.gain.setTargetAtTime(muted?0:Math.min(0.05,Math.abs(G.v)*0.0018),AC.currentTime,0.15);
   }
-  updateHUD(over,limit);
+  G.hudTimer-=dt;
+  if(G.hudTimer<=0){ G.hudTimer=0.1; updateHUD(over,limit); }
 }
 
 /* ============ HUD ============ */
 function updateHUD(over,limit){
   var kmh=G?Math.abs(G.v)*3.6:0;
   limit=limit||speedLimit();
-  $("hSpeed").textContent=Math.round(kmh);
+  $("hSpeed").textContent=(G&&G.reverse&&G.v<-0.05?"−":"")+Math.round(kmh);
   $("limitVal").textContent=limit;
   $("limitSign").className=over?"over":"";
   $("limitSign").id="limitSign";
@@ -1095,48 +1311,66 @@ function updateHUD(over,limit){
     $("lampSignal").textContent="號誌：—"; $("lampSignal").className="lamp";
     $("lampRev").className="lamp hidden";
     $("gText").textContent="尚未發車";
+    updateHUD._door="開門"; updateHUD._next=null; updateHUD._clock=null;
     $("btnDoor").innerHTML="開門<small>D 鍵</small>";
     $("btnDoor").className="deckbtn";
     positionGauge(null);
     return;
   }
   var t=target(), rem=remaining();
-  $("hNext").innerHTML=t?(t.code+" "+t.name):"終點站";
+  var nextTxt=t?(t.code+" "+t.name):"終點站";
+  if(updateHUD._next!==nextTxt){ updateHUD._next=nextTxt; $("hNext").textContent=nextTxt; }
   $("hDist").textContent=t?Math.max(0,Math.round(rem)):"0";
   $("hPax").textContent=G.pax;
-  var safety=Math.max(0,Math.round(100-G.overspeedSec*2.2-G.emgCount*4));
+  var safety=Math.max(0,Math.round(100-G.overspeedSec*3.5-G.emgCount*6));
   $("hScore").textContent=Math.round(G.comfort)+" / "+safety;
   var clock=fmtClock(G.elapsed);
   if(t){
-    var eta=G.elapsed+Math.max(0,rem)/12.5+(G.doorsOpen?Math.max(0,G.exchange):0);
-    var delay=eta-t.schedArrival;
-    var cls=Math.abs(delay)<10?"":(delay>0?"late":"early");
-    var dTxt=Math.abs(delay)<10?"準點":(delay>0?"+"+Math.round(delay)+"s":"−"+Math.round(-delay)+"s");
-    $("hClock").innerHTML=clock+' <span class="'+cls+'">'+dTxt+'</span>';
-  }else $("hClock").textContent=clock;
+    var cur=G.trip[G.currentIdx], delay;
+    if(G.doorsOpen){
+      delay=(G.elapsed+(G.exchangeDone?0:Math.max(0,G.exchange)))-cur.schedDeparture;
+      if(G.currentIdx===G.trip.length-1) delay=G.elapsed-cur.schedArrival;
+    }else{
+      var segTotal=Math.max(1,t.pos-cur.pos);
+      var frac=Math.max(0,Math.min(1,(G.pos-cur.pos)/segTotal));
+      var expected=cur.schedDeparture+(t.schedArrival-cur.schedDeparture)*frac;
+      delay=G.elapsed-expected;
+    }
+    var onTime=delay>=-12&&delay<=8;
+    var cls=onTime?"":(delay>0?"late":"early");
+    var dTxt=onTime?"準點":(delay>0?"+"+Math.round(delay)+"s":"−"+Math.round(-delay)+"s");
+    var clockHtml=clock+' <span class="'+cls+'">'+dTxt+'</span>';
+    if(updateHUD._clock!==clockHtml){ updateHUD._clock=clockHtml; $("hClock").innerHTML=clockHtml; }
+  }else if(updateHUD._clock!==clock){ updateHUD._clock=clock; $("hClock").textContent=clock; }
   var dl=$("lampDoor");
-  if(G.doorsOpen){
-    dl.textContent=G.exchangeDone?"車門開啟・可關門":"上下車 "+Math.ceil(Math.max(0,G.exchange))+"s";
+  if(G.doorClosing>0){ dl.textContent="車門關閉中…"; dl.className="lamp on-yellow"; }
+  else if(G.doorsOpen){
+    dl.textContent=G.doorOpening>0?"車門開啟中…":(G.exchangeDone?"車門開啟・可關門":"上下車 "+Math.ceil(Math.max(0,G.exchange))+"s");
     dl.className="lamp "+(G.exchangeDone?"on-yellow":"on-green");
   }else{ dl.textContent="車門關閉"; dl.className="lamp on-red"; }
-  $("btnDoor").innerHTML=(G.doorsOpen?"關門":"開門")+"<small>D 鍵</small>";
-  $("btnDoor").className="deckbtn"+(G.doorsOpen?" door-open-state":"");
+  var doorLabel=G.doorsOpen?"關門":"開門";
+  if(updateHUD._door!==doorLabel){
+    updateHUD._door=doorLabel;
+    $("btnDoor").innerHTML=doorLabel+"<small>D 鍵</small>";
+    $("btnDoor").className="deckbtn"+(G.doorsOpen?" door-open-state":"");
+  }
   var sl=$("lampSignal");
-  if(G.doorsOpen||G.emergency){ sl.textContent="號誌 🔴 停車"; sl.className="lamp on-red"; }
+  if(!G.doorClosed||G.emergency){ sl.textContent="號誌 🔴 停車"; sl.className="lamp on-red"; }
   else if(t&&rem<260){ sl.textContent="號誌 🟡 注意"; sl.className="lamp on-yellow"; }
   else{ sl.textContent="號誌 🟢 進行"; sl.className="lamp on-green"; }
+  $("lampRev").textContent="◀ 退行中";
   $("lampRev").className=G.reverse?"lamp on-yellow":"lamp hidden";
   $("btnReverse").className="deckbtn"+(G.reverse?" rev-on":"");
   positionGauge(rem);
   if(!t) $("gText").textContent="終點站";
-  else if(Math.abs(rem)<=45) $("gText").textContent="誤差 "+Math.abs(rem).toFixed(1)+" m"+(Math.abs(rem)<=3?"・完美！":"");
-  else if(rem>0) $("gText").textContent=Math.round(rem)+" m・建議 "+Math.round(brakingCurveKmh(rem))+" km/h";
-  else $("gText").textContent="過頭 "+Math.round(-rem)+" m"+(Math.abs(G.v)<0.05?"・可退行":"");
+  else if(Math.abs(rem)<=20) $("gText").textContent="誤差 "+Math.abs(rem).toFixed(1)+" m"+(Math.abs(rem)<=2?"・完美！":"・可開門");
+  else if(rem>0) $("gText").textContent=Math.round(rem)+" m・建議 "+Math.round(suggestedSpeed())+" km/h";
+  else $("gText").textContent="過頭 "+Math.round(-rem)+" m"+(Math.abs(G.v)<0.05?"・請退行對位":"");
 }
 function positionGauge(rem){
   function pct(m){ return Math.max(0,Math.min(100,(120-m)/200*100)); }
-  $("gZone").style.left=pct(45)+"%"; $("gZone").style.width=(pct(-45)-pct(45))+"%";
-  $("gPerfect").style.left=pct(3)+"%"; $("gPerfect").style.width=(pct(-3)-pct(3))+"%";
+  $("gZone").style.left=pct(20)+"%"; $("gZone").style.width=(pct(-20)-pct(20))+"%";
+  $("gPerfect").style.left=pct(2)+"%"; $("gPerfect").style.width=(pct(-2)-pct(2))+"%";
   $("gMark").style.left=(rem===null?0:pct(rem))+"%";
   $("gMark").style.opacity=rem===null?0.25:1;
 }
@@ -1145,14 +1379,16 @@ function positionGauge(rem){
 function finishTrip(overshot){
   if(!G||G.finished) return;
   G.finished=true;
+  closeDrawer();
   var stops=G.trip.slice(1);
   var stopAvg=stops.reduce(function(a,s){return a+(s.stopScore||0)},0)/stops.length;
   var punct=stops.reduce(function(a,s){
     if(s.state!=="served") return a;
-    return a+Math.max(0,100-Math.min(85,Math.abs(s.delay)*1.4));
+    var excess=s.delay>8?s.delay-8:(s.delay<-12?-s.delay-12:0);
+    return a+Math.max(0,100-Math.min(85,excess*1.4));
   },0)/stops.length;
-  var safety=Math.max(0,100-G.overspeedSec*2.2-G.emgCount*4);
-  var service=Math.max(0,100-G.missed*38-G.doorErrors*6-G.leftBehind*8);
+  var safety=Math.max(0,100-G.overspeedSec*3.5-G.emgCount*6);
+  var service=Math.max(0,100-G.missed*45-G.doorErrors*6-G.leftBehind*10);
   var total=Math.round(stopAvg*0.30+punct*0.20+G.comfort*0.15+safety*0.20+service*0.15);
   if(overshot||G.missed>=2) total=Math.min(total,58);
   var grade=total>=90?"S":total>=80?"A":total>=65?"B":"C";
@@ -1162,14 +1398,16 @@ function finishTrip(overshot){
   $("finishTitle").textContent=overshot?"衝過終點站，行程結束":"行程完成，辛苦了！";
   var last=G.trip[G.trip.length-1];
   $("finishSub").textContent=LINES[G.line].name+" "+G.trip[0].name+" → "+last.name+
-    "・總分 "+total+"・載客 "+G.boarded+" 人・行駛 "+fmtClock(G.elapsed).slice(3);
+    "・總分 "+total+"・累計上車 "+G.boarded+" 人・行駛 "+fmtClock(G.elapsed).slice(3);
   var rows=[
     ["停車準確",Math.round(stopAvg)],["準點",Math.round(punct)],
     ["舒適平穩",Math.round(G.comfort)],["安全駕駛",Math.round(safety)],["乘客服務",Math.round(service)]
   ];
   $("breakdown").innerHTML=rows.map(function(r){
-    return '<div class="brow"><span>'+r[0]+'</span><span class="bbar"><i style="width:'+r[1]+'%"></i></span><span class="bv">'+r[1]+'</span></div>';
+    var barColor=r[1]>=85?"var(--green)":(r[1]>=65?"var(--yellow)":"var(--danger)");
+    return '<div class="brow"><span>'+r[0]+'</span><span class="bbar"><i style="width:'+r[1]+'%;background:'+barColor+'"></i></span><span class="bv">'+r[1]+'</span></div>';
   }).join("")+
+  '<div class="brow"><span>準點規則</span><span style="color:var(--muted);font-size:.8rem">提早12秒～晚8秒內為準點</span><span class="bv"></span></div>'+
   '<div class="brow"><span>超速時間</span><span></span><span class="bv">'+G.overspeedSec.toFixed(1)+'s</span></div>'+
   '<div class="brow"><span>過站不停</span><span></span><span class="bv">'+G.missed+' 站</span></div>';
   log("行程結算","總分 <b>"+total+"</b>，評價 <b>"+grade+"</b>","good");
@@ -1298,14 +1536,21 @@ function init3D(){
     g.strokeStyle="rgba(40,45,52,.55)"; g.lineWidth=3;
     g.strokeRect(0,0,w,h); g.beginPath(); g.moveTo(w/2,0); g.lineTo(w/2,h); g.stroke();
   },[1,1]);
-  var tunnelWallTex=canvasTex(512,256,function(g,w,h){
+  function makeTunnelWallTex(stripe){
+    return canvasTex(512,256,function(g,w,h){
     g.fillStyle="#5d6874"; g.fillRect(0,0,w,h);
     for(var x=0;x<w;x+=64){ g.fillStyle=x%128?"#66727f":"#57636f"; g.fillRect(x,0,64,h);
       g.strokeStyle="rgba(20,26,34,.7)"; g.lineWidth=3; g.strokeRect(x,0,64,h); }
-    g.fillStyle="rgba(230,0,18,.85)"; g.fillRect(0,h*0.30,w,7);
+    g.fillStyle=stripe; g.fillRect(0,h*0.30,w,7);
     g.fillStyle="rgba(255,255,255,.16)"; g.fillRect(0,h*0.72,w,26);
     for(var i=0;i<900;i++){ g.fillStyle="rgba(0,0,0,.18)"; g.fillRect(Math.random()*w,Math.random()*h,3,2); }
-  },[26,1]);
+    },[26,1]);
+  }
+  var tunnelWallTexByLine={
+    red:makeTunnelWallTex("rgba(230,0,18,.85)"),
+    orange:makeTunnelWallTex("rgba(243,152,0,.9)")
+  };
+  var tunnelWallTex=tunnelWallTexByLine[setupLine];
   var platformTex=canvasTex(256,256,function(g,w,h){
     g.fillStyle="#b9bec4"; g.fillRect(0,0,w,h);
     for(var x=0;x<w;x+=64)for(var y=0;y<h;y+=64){
@@ -1345,7 +1590,7 @@ function init3D(){
     yellow:std(0xf2c618,0.7,0),
     steel:std(0x9aa6b2,0.35,0.9),
     darkSteel:std(0x39424d,0.5,0.7),
-    glass:new THREE.MeshPhysicalMaterial({color:0xaed4e8,roughness:0.08,metalness:0,transparent:true,opacity:0.32,side:THREE.DoubleSide}),
+    glass:new THREE.MeshLambertMaterial({color:0xaed4e8,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}),
     white:std(0xeef1f4,0.55,0.05),
     cabPanel:std(0x39434f,0.6,0.25),
     cabPanel2:std(0x46525f,0.55,0.25),
@@ -1413,12 +1658,21 @@ function init3D(){
 
   /* ---- 隧道 ---- */
   var tunnelGroup=new THREE.Group(); scene.add(tunnelGroup);
+  var tunnelWallTexR=tunnelWallTex.clone(); tunnelWallTexR.needsUpdate=true;
+  var tunnelWallTexRByLine={
+    red:tunnelWallTexByLine.red.clone(),
+    orange:tunnelWallTexByLine.orange.clone()
+  };
+  tunnelWallTexRByLine.red.needsUpdate=true; tunnelWallTexRByLine.orange.needsUpdate=true;
+  tunnelWallTexR=tunnelWallTexRByLine[setupLine];
+  var tunnelWallMatR=new THREE.MeshLambertMaterial({map:tunnelWallTexR,roughness:0.9});
   [-8.6,5.4].forEach(function(x){
-    var wall=new THREE.Mesh(new THREE.PlaneGeometry(380,6.4),MAT.tunnelWall);
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(380,6.4),x<0?MAT.tunnelWall:tunnelWallMatR);
     wall.position.set(x,2.7,-160); wall.rotation.y=x<0?Math.PI/2:-Math.PI/2;
     tunnelGroup.add(wall);
   });
-  var ceil=new THREE.Mesh(new THREE.PlaneGeometry(15,380),MAT.tunnelCeil);
+  var tunnelCeilMesh=new THREE.Mesh(new THREE.PlaneGeometry(15,380),MAT.tunnelCeil);
+  var ceil=tunnelCeilMesh;
   ceil.rotation.x=Math.PI/2; ceil.position.set(-1.6,5.9,-160); tunnelGroup.add(ceil);
   // 電纜托盤與管線
   [-8.25,5.05].forEach(function(x){
@@ -1457,21 +1711,28 @@ function init3D(){
     dustPos[di*3]=-7+Math.random()*11; dustPos[di*3+1]=0.3+Math.random()*4.6; dustPos[di*3+2]=-Math.random()*150;
   }
   dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
-  var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xcfd8e2,size:0.045,transparent:true,opacity:0.55,depthWrite:false}));
+  var softTex=canvasTex(64,64,function(g,w,h){
+    var gr=g.createRadialGradient(32,32,2,32,32,30);
+    gr.addColorStop(0,"rgba(255,255,255,1)"); gr.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=gr; g.fillRect(0,0,w,h);
+  });
+  var dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xcfd8e2,size:0.07,map:softTex,transparent:true,opacity:0.5,depthWrite:false}));
   tunnelGroup.add(dust);
 
   /* ---- 戶外（高架/平面）：天空地面、橋梁、建築、車流、樹木 ---- */
   var outdoorGroup=new THREE.Group(); scene.add(outdoorGroup);
   var groundMat=std(0x6f7f6a,1,0);
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(420,460),groundMat);
-  ground.rotation.x=-Math.PI/2; ground.position.set(0,-9,-170); ground.receiveShadow=true;
+  var ground=new THREE.Mesh(new THREE.PlaneGeometry(760,760),groundMat);
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,-9,-260); ground.receiveShadow=true;
   outdoorGroup.add(ground);
   var road=new THREE.Mesh(new THREE.PlaneGeometry(13,460),new THREE.MeshLambertMaterial({map:roadTex,roughness:0.9}));
   road.rotation.x=-Math.PI/2; road.position.set(17,-8.92,-170); outdoorGroup.add(road);
   var road2=road.clone(); road2.position.x=-24; outdoorGroup.add(road2);
   // 高架橋面與護欄
   var deckGroup=new THREE.Group(); outdoorGroup.add(deckGroup);
-  var deck=box(MAT.concrete,14.6,0.65,400,-1.6,-0.62,-160,deckGroup); deck.receiveShadow=true;
+  var deckTex=concreteTex.clone(); deckTex.needsUpdate=true;
+  deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping; deckTex.repeat.set(2,56);
+  var deck=box(new THREE.MeshLambertMaterial({map:deckTex}),14.6,0.65,400,-1.6,-0.62,-160,deckGroup); deck.receiveShadow=true;
   [-8.75,5.55].forEach(function(x){
     box(MAT.concrete,0.34,1.05,400,x,0.25,-160,deckGroup);
     box(MAT.steel,0.1,0.1,400,x,0.86,-160,deckGroup);
@@ -1533,7 +1794,10 @@ function init3D(){
     box(MAT.lampOn,1.5,0.16,0.08,0,0.62,-2.16,cg);
     box(MAT.redLamp,1.5,0.14,0.08,0,0.66,2.16,cg);
     outdoorGroup.add(cg);
-    cars.push({group:cg,lane:ci%2?14.2:19.8,dir:ci%2?-1:1,worldZ:ci*37+10,speed:9+seeded(ci)*7});
+    var lane,cdir;
+    if(ci<8){ lane=ci%2?14.2:19.8; cdir=ci%2?-1:1; }
+    else{ lane=ci%2?-21.2:-26.8; cdir=ci%2?1:-1; }
+    cars.push({group:cg,lane:lane,dir:cdir,worldZ:ci*37+10,speed:9+seeded(ci)*7});
   }
   function updateCars(dt,pos,baseY){
     cars.forEach(function(c){
@@ -1559,18 +1823,35 @@ function init3D(){
     var spacing=15, startSeg=Math.floor(pos/spacing)-2;
     trees.forEach(function(t,i){
       var seg=startSeg+i;
-      var x=t.side*(10.5+seeded(seg*3)*4);
+      var x=t.side*(9.1+seeded(seg*3)*1.1);
       t.group.position.set(x,baseY,-(seg*spacing-pos));
       var s=0.85+seeded(seg*11)*0.5; t.group.scale.set(s,s,s);
     });
   }
   // 遠山
   var hills=new THREE.Group(); outdoorGroup.add(hills);
-  [[-95,-330,150,42],[70,-360,190,55],[0,-420,260,66]].forEach(function(hh){
+  [[-95,-275,150,42],[70,-300,190,55],[0,-335,260,66]].forEach(function(hh){
     var hill=new THREE.Mesh(GEO.cone,std(0x7d9b8a,1,0));
     hill.scale.set(hh[2],hh[3],70); hill.position.set(hh[0],hh[3]/2-9,hh[1]);
     hills.add(hill);
   });
+
+  // 雲（戶外回收）
+  var clouds=[];
+  for(var cli=0;cli<16;cli++){
+    var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0xffffff,transparent:true,opacity:0.5,depthWrite:false}));
+    spr.scale.set(46+seeded(cli*3)*40,13+seeded(cli*7)*9,1);
+    outdoorGroup.add(spr);
+    clouds.push({spr:spr,seg:cli});
+  }
+  function updateClouds(pos){
+    var spacing=55,startSeg=Math.floor(pos/spacing)-1;
+    clouds.forEach(function(c,i){
+      var seg=startSeg+i;
+      c.spr.position.set((seeded(seg*5)-0.5)*190,42+seeded(seg*9)*26,-(seg*spacing-pos));
+      c.spr.material.opacity=envWeather==="rain"?0.22:(envTime==="night"?0.1:0.5);
+    });
+  }
 
   /* ---- 號誌與限速牌（沿線回收） ---- */
   var signals=[];
@@ -1649,12 +1930,15 @@ function init3D(){
     ["#c39bd3","#6c3483","藝文高雄","ART CITY"],
     ["#f1948a","#922b21","夜市美食地圖","FOOD MAP"]
   ];
+  var signTexCache={}, adTexCache={};
   function stationSignTex(st,lineColor){
-    return canvasTex(1024,256,function(g,w,h){
+    var cacheKey=st.code+lineColor;
+    if(signTexCache[cacheKey]) return signTexCache[cacheKey];
+    var tex=canvasTex(1024,256,function(g,w,h){
       g.fillStyle="#10151d"; g.fillRect(0,0,w,h);
       g.fillStyle=lineColor; g.fillRect(0,0,w,26); g.fillRect(0,h-26,w,26);
       g.fillStyle="#fff"; g.beginPath(); g.arc(118,128,74,0,6.29); g.fill();
-      g.fillStyle=lineColor; g.font="900 62px 'IBM Plex Mono',monospace";
+      g.fillStyle=lineColor; g.font="900 "+(st.code.length>3?46:62)+"px 'IBM Plex Mono',monospace";
       g.textAlign="center"; g.textBaseline="middle";
       g.fillText(st.code,118,132);
       g.fillStyle="#fff"; g.textAlign="left";
@@ -1666,10 +1950,14 @@ function init3D(){
       g.fillStyle="#9aa7b8"; g.font="700 34px 'Noto Sans TC',sans-serif";
       g.textAlign="right"; g.fillText(TYPE_NAME[st.type]+"・"+PLAT_NAME[st.platform],w-28,58);
     });
+    signTexCache[cacheKey]=tex;
+    return tex;
   }
   function adTex(i){
-    var p=adPalettes[i%adPalettes.length];
-    return canvasTex(512,320,function(g,w,h){
+    var idx=((i%adPalettes.length)+adPalettes.length)%adPalettes.length;
+    if(adTexCache[idx]) return adTexCache[idx];
+    var p=adPalettes[idx];
+    var tex=canvasTex(512,320,function(g,w,h){
       var grad=g.createLinearGradient(0,0,w,h);
       grad.addColorStop(0,p[0]); grad.addColorStop(1,p[1]);
       g.fillStyle=grad; g.fillRect(0,0,w,h);
@@ -1682,6 +1970,8 @@ function init3D(){
       g.font="700 26px 'Noto Sans TC',sans-serif"; g.fillStyle="rgba(255,255,255,.85)";
       g.fillText("廣告",w-76,44);
     });
+    adTexCache[idx]=tex;
+    return tex;
   }
   var skinTones=[0xf2c9a0,0xe8b48c,0xd99e73,0xc98a5e];
   function makePassenger(p){
@@ -1718,7 +2008,7 @@ function init3D(){
     var lineColor=LINES[lineKey].color;
     var side=doorSideOf(st)==="left"?-1:1; // 月台所在側
     var platEdgeX=side*2.25;
-    var platWidth=st.platform==="i"?2.5:4.3;
+    var platWidth=st.platform==="i"?2.5:3.1;
     var platCenterX=platEdgeX+side*platWidth/2;
     var platY=1.06, platLen=138;
     var underground=st.type==="u", elevated=st.type==="e";
@@ -1741,10 +2031,31 @@ function init3D(){
     }
     // 月台門（地下全高/半高屏蔽門；高架半高）
     var doorH=underground?2.25:1.35;
-    var glassPanel=new THREE.Mesh(GEO.box,MAT.glass);
-    glassPanel.scale.set(0.06,doorH,platLen-4);
-    glassPanel.position.set(platEdgeX+side*0.16,platY+doorH/2,0);
-    glassPanel.renderOrder=3; g.add(glassPanel);
+    var doorZs=TRAIN_DOORS, doorPanels=[];
+    var glassX=platEdgeX+side*0.16;
+    var segEdges=[-(platLen/2-2)];
+    doorZs.forEach(function(dz){ segEdges.push(dz-0.85,dz+0.85); });
+    segEdges.push(platLen/2-2);
+    for(var segi=0;segi<segEdges.length;segi+=2){
+      var z0=segEdges[segi],z1=segEdges[segi+1];
+      if(z1-z0<0.2) continue;
+      var segPanel=new THREE.Mesh(GEO.box,MAT.glass);
+      segPanel.scale.set(0.06,doorH,z1-z0);
+      segPanel.position.set(glassX,platY+doorH/2,(z0+z1)/2);
+      segPanel.renderOrder=3; g.add(segPanel);
+    }
+    doorZs.forEach(function(dz){
+      var mkPanel=function(off){
+        var pn=new THREE.Mesh(GEO.box,MAT.glass);
+        pn.scale.set(0.07,doorH,0.85);
+        pn.position.set(glassX,platY+doorH/2,dz+off);
+        pn.renderOrder=3; g.add(pn);
+        var bar=box(stripeMat,0.09,0.14,0.85,glassX,platY+doorH-0.22,dz+off,g);
+        return {panel:pn,bar:bar,baseZ:dz+off,dir:off<0?-1:1};
+      };
+      doorPanels.push(mkPanel(-0.425));
+      doorPanels.push(mkPanel(0.425));
+    });
     box(stripeMat,0.09,0.16,platLen-4,platEdgeX+side*0.16,platY+doorH-0.08,0,g);
     box(MAT.steel,0.1,0.12,platLen-4,platEdgeX+side*0.16,platY+0.06,0,g);
     var doorFrames=new THREE.InstancedMesh(new THREE.BoxGeometry(0.11,doorH,0.16),MAT.steel,24);
@@ -1765,15 +2076,15 @@ function init3D(){
     g.add(colInst);
     if(underground){
       if(st.name==="美麗島"){
-        box(MAT.tunnelCeil,17,0.4,52,-1.6,ceilY+0.35,-51,g);
-        box(MAT.tunnelCeil,17,0.4,52,-1.6,ceilY+0.35,51,g);
+        box(MAT.tunnelCeil,17,0.4,52,-1.6,9.5,-51,g);
+        box(MAT.tunnelCeil,17,0.4,52,-1.6,9.5,51,g);
       }else{
         box(MAT.tunnelCeil,17,0.4,platLen+16,-1.6,ceilY+0.35,0,g);
       }
       box(MAT.lampOn,0.34,0.07,platLen-8,platCenterX,ceilY+0.1,0,g);
       box(MAT.lampOn,0.34,0.07,platLen-8,-3.4,ceilY+0.1,0,g);
       // 站體側牆（月台後方）
-      var wallX=platCenterX+side*(platWidth/2+1.6);
+      var wallX=side<0?-8.52:5.32;
       var wall=new THREE.Mesh(new THREE.PlaneGeometry(platLen,6.2),
         new THREE.MeshLambertMaterial({map:concreteTex,roughness:0.85}));
       wall.position.set(wallX,2.8,0); wall.rotation.y=side<0?Math.PI/2:-Math.PI/2;
@@ -1799,7 +2110,7 @@ function init3D(){
     }
     // 懸掛站名牌（雙面）
     var signTex=stationSignTex(st,lineColor);
-    [-34,0,34].forEach(function(sz){
+    [-38,-14,18].forEach(function(sz){
       cyl(MAT.darkSteel,0.035,1.0,platCenterX,ceilY-0.5,sz,g);
       var signMat=new THREE.MeshBasicMaterial({map:signTex});
       var sign=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.05,5.6),
@@ -1819,7 +2130,7 @@ function init3D(){
       g.add(ad);
     }
     // 座椅
-    [-40,-13,14,41].forEach(function(bz2){
+    [5,15,25,35].forEach(function(bz2){
       var benchX=platCenterX+side*(platWidth/2-1.15);
       box(std(0x8a6a48,0.8,0),0.55,0.09,3.4,benchX,platY+0.52,bz2,g);
       box(std(0x8a6a48,0.8,0),0.09,0.55,3.4,benchX+side*0.28,platY+0.85,bz2,g);
@@ -1827,9 +2138,9 @@ function init3D(){
       box(MAT.darkSteel,0.45,0.5,0.12,benchX,platY+0.25,bz2+1.4,g);
     });
     // 電扶梯 + 樓梯（月台中段）
-    var escX=platCenterX+side*(platWidth/2-1.0);
+    var escX=platCenterX+side*0.45;
     var esc=new THREE.Group(); esc.position.set(escX,platY,20); g.add(esc);
-    var escSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(1.05,0.16,0.62),MAT.darkSteel,11);
+    var escSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.16,0.62),MAT.darkSteel,11);
     for(var ei=0;ei<11;ei++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
       dummy.position.set(0,0.22+ei*0.27,-ei*0.58);
@@ -1844,7 +2155,7 @@ function init3D(){
     });
     box(MAT.black,1.5,0.5,1.1,0,0.25,0.8,esc);
     var stair=new THREE.Group(); stair.position.set(escX,platY,-22); g.add(stair);
-    var stairSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(1.5,0.16,0.6),MAT.concrete,11);
+    var stairSteps=new THREE.InstancedMesh(new THREE.BoxGeometry(1.2,0.16,0.6),MAT.concrete,11);
     for(var sti=0;sti<11;sti++){
       dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
       dummy.position.set(0,0.2+sti*0.27,sti*0.58);
@@ -1875,21 +2186,17 @@ function init3D(){
         for(var r2=0;r2<=rowsN;r2++){ gg.beginPath(); gg.moveTo(0,r2*h/rowsN); gg.lineTo(w,r2*h/rowsN); gg.stroke(); }
         gg.fillStyle="#fff7d6"; gg.fillRect(0,0,w,26);
       });
-      var dome=new THREE.Mesh(new THREE.SphereGeometry(11,36,18,0,Math.PI*2,0,Math.PI/2),
+      var dome=new THREE.Mesh(new THREE.SphereGeometry(9.5,36,18,0,Math.PI*2,0,Math.PI/2),
         new THREE.MeshBasicMaterial({map:domeTex,side:THREE.DoubleSide}));
-      dome.position.set(-1.6,4.35,0); dome.scale.y=0.52;
+      dome.position.set(-1.6,4.2,0); dome.scale.y=0.55;
       g.add(dome);
-      var domeRing=new THREE.Mesh(new THREE.TorusGeometry(11,0.28,10,44),MAT.steel);
-      domeRing.rotation.x=Math.PI/2; domeRing.position.set(-1.6,4.35,0);
+      var domeRing=new THREE.Mesh(new THREE.TorusGeometry(9.5,0.24,10,44),MAT.steel);
+      domeRing.rotation.x=Math.PI/2; domeRing.position.set(-1.6,4.2,0);
       g.add(domeRing);
-      for(var ci2=0;ci2<8;ci2++){
-        var ang=ci2/8*Math.PI*2;
-        cyl(MAT.concrete,0.42,4.4,-1.6+Math.cos(ang)*10.6,3.2,Math.sin(ang)*10.6,g);
-      }
     }
     // 左營站：高鐵轉乘大廳意象（玻璃帷幕）
     if(st.name==="左營"||st.name==="高雄車站"){
-      var hallX=platCenterX+side*(platWidth/2+2.2);
+      var hallX=side<0?-8.42:5.24;
       var hall=box(MAT.glass,0.25,5.6,64,hallX,3.6,0,g); hall.renderOrder=3;
       for(var hi=-30;hi<=30;hi+=6) box(MAT.steel,0.3,5.6,0.22,hallX,3.6,hi,g);
       box(MAT.steel,0.34,0.3,64,hallX,6.5,0,g);
@@ -1898,26 +2205,28 @@ function init3D(){
     var passengers=[];
     (st.waiting||[]).forEach(function(p,i){
       var pg=makePassenger(p);
-      var px=platCenterX+side*(0.4+seeded(i*7+3)*(platWidth/2-0.5));
+      var px=platEdgeX+side*(0.85+seeded(i*7+3)*Math.max(0.4,platWidth-1.35));
       if(p.seated) px=platCenterX+side*(platWidth/2-1.15);
-      var pz=p.seated?[-40,-13,14,41][i%4]+(seeded(i*3)-0.5)*2.2:p.off;
+      var pz=p.seated?[5,15,25,35][i%4]+(seeded(i*3)-0.5)*2.2:p.off;
+      [-45,-30,-15,0,15,30,45].forEach(function(cz){ if(Math.abs(pz-cz)<1.3) pz=cz+1.9; });
       pg.position.set(px,platY,pz);
       pg.rotation.y=side<0?Math.PI/2:-Math.PI/2;
       g.add(pg);
-      passengers.push({group:pg,baseX:px,baseZ:pz,phase:p.ph,seated:p.seated,side:side,platY:platY});
+      passengers.push({group:pg,baseX:px,baseZ:pz,phase:p.ph,seated:p.seated,side:side,platY:platY,walkAmt:0});
     });
-    g.userData={passengers:passengers,side:side,platEdgeX:platEdgeX};
+    g.userData={passengers:passengers,side:side,platEdgeX:platEdgeX,doorPanels:doorPanels,doorAmt:0};
     g.visible=false;
     scene.add(g);
     return g;
   }
   var stationSlots=[{key:null,group:null},{key:null,group:null}];
+  var stationCache={};
   function stationSlot(idx,st,lineKey,z){
     var slot=stationSlots[idx];
     var key=lineKey+":"+st.code+":"+st.platform+":"+st.type;
     if(slot.key!==key){
-      if(slot.group){ scene.remove(slot.group); }
-      slot.group=buildStation(st,lineKey);
+      if(!stationCache[key]) stationCache[key]=buildStation(st,lineKey);
+      slot.group=stationCache[key];
       slot.key=key;
     }
     slot.group.visible=true;
@@ -1934,7 +2243,7 @@ function init3D(){
       g.fillStyle="#22303f";
       for(var x=26;x<w-90;x+=118) g.fillRect(x,h*0.16,92,h*0.34);
       g.fillStyle="#c7d0da";
-      [150,470,790].forEach(function(x){
+      [145,469,792].forEach(function(x){
         g.fillRect(x,h*0.12,86,h*0.8);
         g.fillStyle="#22303f"; g.fillRect(x+8,h*0.18,30,h*0.3); g.fillRect(x+48,h*0.18,30,h*0.3);
         g.strokeStyle="#8a95a2"; g.lineWidth=4; g.strokeRect(x,h*0.12,86,h*0.8);
@@ -1990,7 +2299,9 @@ function init3D(){
 
   /* ---- 自列車外觀（月台視角）與車內（乘客視角） ---- */
   var ownTrain=new THREE.Group(); scene.add(ownTrain);
+  var ownDoorOpenings=[];
   function buildOwnTrain(lineKey){
+    ownDoorOpenings=[];
     while(ownTrain.children.length) ownTrain.remove(ownTrain.children[0]);
     var lineColor=LINES[lineKey].color;
     var sideMat=new THREE.MeshLambertMaterial({map:trainSideTex(lineColor),roughness:0.35,metalness:0.25});
@@ -2021,6 +2332,13 @@ function init3D(){
       }
       ownTrain.add(cg);
     }
+    TRAIN_DOORS.forEach(function(dz){
+      [-1.54,1.54].forEach(function(dx){
+        var opening=box(MAT.black,0.05,2.05,1.35,dx,2.08,dz,ownTrain);
+        opening.visible=false;
+        ownDoorOpenings.push(opening);
+      });
+    });
     ownTrain.visible=false;
   }
   buildOwnTrain(curLineInit());
@@ -2053,18 +2371,30 @@ function init3D(){
         ring.position.set(x-Math.sign(x)*0.55,2.86,hz); cabin.add(ring);
       }
     });
-    // 車門（兩側）
+    // 車門（兩側，隨開門滑動）
+    cabin.userData.doorPanels=[];
     [-1.5,1.5].forEach(function(x){
-      [10.5,20,29.5].forEach(function(dz){
-        box(std(0xc7d0da,0.5,0.3),0.08,2.15,1.45,x,2.12,dz,cabin);
-        box(MAT.black,0.09,0.85,0.5,x,2.62,dz-0.36,cabin);
-        box(MAT.black,0.09,0.85,0.5,x,2.62,dz+0.36,cabin);
+      [4.9,11.4,17.9,26.3,32.8].forEach(function(dz){
+        [-0.37,0.37].forEach(function(off){
+          var dp=new THREE.Group(); dp.position.set(x,0,dz+off); cabin.add(dp);
+          box(std(0xc7d0da,0.5,0.3),0.08,2.15,0.72,0,2.12,0,dp);
+          box(MAT.black,0.09,0.85,0.46,0,2.62,0,dp);
+          cabin.userData.doorPanels.push({group:dp,baseZ:dz+off,dir:off<0?-1:1});
+        });
       });
     });
     // 前端隔牆與駕駛室門窗、PIDS
     box(wallMat,3.0,2.6,0.14,0,2.32,3.4,cabin);
     box(MAT.black,0.85,1.0,0.06,0,2.62,3.32,cabin);
-    box(MAT.black,1.7,0.34,0.08,0,3.32,3.3,cabin);
+    box(MAT.black,1.85,0.42,0.08,0,3.3,3.3,cabin);
+    var cabinPidsCanvas=document.createElement("canvas");
+    cabinPidsCanvas.width=640; cabinPidsCanvas.height=96;
+    var cabinPidsTex=new THREE.CanvasTexture(cabinPidsCanvas);
+    if(THREE.sRGBEncoding!==undefined) cabinPidsTex.encoding=THREE.sRGBEncoding;
+    var cabinPidsMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.75,0.32),
+      new THREE.MeshBasicMaterial({map:cabinPidsTex}));
+    cabinPidsMesh.position.set(0,3.3,3.36); cabin.add(cabinPidsMesh);
+    cabin.userData.pids={canvas:cabinPidsCanvas,tex:cabinPidsTex,last:""};
     // 車內廣告
     for(var ai2=0;ai2<4;ai2++){
       var ad2=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.62),
@@ -2078,7 +2408,7 @@ function init3D(){
     for(var pi2=0;pi2<10;pi2++){
       var pp=makePassenger({hue:(pi2*53)%360,ph:pi2*1.7,h:0.95,bag:pi2%3===0,hat:false,seated:true});
       var px3=pi2%2?1.18:-1.18;
-      pp.position.set(px3,1.12,7.5+pi2*2.3);
+      pp.position.set(px3,1.02,7.5+pi2*2.3);
       pp.rotation.y=pi2%2?-Math.PI/2:Math.PI/2;
       cabin.add(pp); cabinPax.push(pp);
     }
@@ -2092,7 +2422,7 @@ function init3D(){
     rainPos[ri*3]=-16+Math.random()*32; rainPos[ri*3+1]=Math.random()*16; rainPos[ri*3+2]=8-Math.random()*90;
   }
   rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
-  var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbdd8ee,size:0.09,transparent:true,opacity:0.65,depthWrite:false}));
+  var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbdd8ee,size:0.14,map:softTex,transparent:true,opacity:0.6,depthWrite:false}));
   rain.visible=false; scene.add(rain);
 
   /* ---- 駕駛艙（第一人稱實體建模） ---- */
@@ -2106,7 +2436,7 @@ function init3D(){
   var desk=box(MAT.cabPanel,3.0,0.85,0.9,0,1.02,1.45,cab);
   var deskTop=box(MAT.cabPanel2,3.0,0.13,1.0,0,1.5,1.42,cab);
   deskTop.rotation.x=-0.32;
-  box(MAT.black,2.0,0.07,0.34,-0.1,2.04,1.14,cab); // 儀表遮光罩
+  box(MAT.black,2.0,0.06,0.3,-0.1,2.13,1.08,cab); // 儀表遮光罩
   // 擋風玻璃框：A 柱、頂樑、中柱
   [-1.52,1.52].forEach(function(x){
     var pillar=box(MAT.cabPanel,0.17,2.5,0.2,x,2.5,1.05,cab);
@@ -2129,7 +2459,7 @@ function init3D(){
   });
   // 擋風玻璃（微反光）
   var windshield=new THREE.Mesh(new THREE.PlaneGeometry(3.0,2.05),
-    new THREE.MeshPhysicalMaterial({color:0xcfe6f2,roughness:0.05,metalness:0,transparent:true,opacity:0.1,side:THREE.DoubleSide}));
+    new THREE.MeshBasicMaterial({color:0xcfe6f2,transparent:true,opacity:0.08,side:THREE.DoubleSide,depthWrite:false}));
   windshield.position.set(0,2.62,1.0); windshield.rotation.x=0.1; windshield.renderOrder=5;
   cab.add(windshield);
   // 雨刷
@@ -2142,9 +2472,9 @@ function init3D(){
   var destCanvas=document.createElement("canvas"); destCanvas.width=640; destCanvas.height=96;
   var destTex=new THREE.CanvasTexture(destCanvas);
   if(THREE.sRGBEncoding!==undefined) destTex.encoding=THREE.sRGBEncoding;
-  var destMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.05,0.16),
+  var destMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.86,0.14),
     new THREE.MeshBasicMaterial({map:destTex}));
-  destMesh.position.set(0,3.52,1.36); cab.add(destMesh);
+  destMesh.position.set(0.38,3.43,1.36); cab.add(destMesh);
   var destLast="";
   function drawDest(txt){
     if(txt===destLast) return; destLast=txt;
@@ -2169,25 +2499,25 @@ function init3D(){
     m.position.set(x,y,z); m.rotation.x=-0.14;
     cab.add(m); return m;
   }
-  screenMesh(speedTex,0.46,0.46,0.24,1.76,1.22);
-  screenMesh(atpTex,0.6,0.4,-0.52,1.74,1.24);
+  screenMesh(speedTex,0.5,0.5,0.24,1.74,1.22);
+  screenMesh(atpTex,0.62,0.42,-0.54,1.72,1.24);
   // 輔助小螢幕（車門/狀態）
   var auxCanvas=document.createElement("canvas"); auxCanvas.width=320; auxCanvas.height=200;
   var auxTex=new THREE.CanvasTexture(auxCanvas);
   if(THREE.sRGBEncoding!==undefined) auxTex.encoding=THREE.sRGBEncoding;
-  screenMesh(auxTex,0.42,0.27,0.84,1.88,1.28);
+  screenMesh(auxTex,0.54,0.34,0.9,1.92,1.28);
   function drawScreens(now){ now=now||0;
     var kmh=G?Math.abs(G.v)*3.6:0, limit=speedLimit();
     var g=speedCanvas.getContext("2d");
     g.fillStyle="#0b1017"; g.fillRect(0,0,320,320);
     g.strokeStyle="#2a3646"; g.lineWidth=10;
     g.beginPath(); g.arc(160,168,128,Math.PI*0.75,Math.PI*2.25); g.stroke();
-    var frac=Math.min(1,kmh/100);
+    var frac=Math.min(1,kmh/90);
     g.strokeStyle=kmh>limit+2?"#ff4757":"#2ecc71"; g.lineWidth=13;
     g.beginPath(); g.arc(160,168,128,Math.PI*0.75,Math.PI*0.75+frac*Math.PI*1.5); g.stroke();
     g.fillStyle="#8fa1b8"; g.font="700 21px 'IBM Plex Mono',monospace"; g.textAlign="center";
-    for(var v=0;v<=100;v+=20){
-      var a=Math.PI*0.75+(v/100)*Math.PI*1.5;
+    for(var v=0;v<=80;v+=20){
+      var a=Math.PI*0.75+(v/90)*Math.PI*1.5;
       g.fillText(v,160+Math.cos(a)*96,168+Math.sin(a)*96+7);
     }
     var na=Math.PI*0.75+frac*Math.PI*1.5;
@@ -2215,7 +2545,7 @@ function init3D(){
     a2.fillText(t?(t.code+" "+t.name):"—",402,154);
     a2.font="700 34px 'IBM Plex Mono',monospace";
     a2.fillText(t?Math.max(0,Math.round(rem))+" m":"—",402,204);
-    a2.fillText(t&&rem>0?Math.round(brakingCurveKmh(rem))+" km/h":"—",402,254);
+    a2.fillText(t&&rem>0?Math.round(suggestedSpeed())+" km/h":"—",402,254);
     atpTex.needsUpdate=true;
 
     var a3=auxCanvas.getContext("2d");
@@ -2275,6 +2605,29 @@ function init3D(){
   box(MAT.black,0.34,0.16,0.5,-1.2,1.58,1.95,cab);
   cyl(MAT.black,0.02,0.4,-1.32,1.85,2.1,cab);
   box(std(0xe8e2d2,0.9,0),0.3,0.025,0.42,-0.88,1.53,1.72,cab).rotation.y=0.25;
+  // 側牆路線圖（環顧時不見黑牆）
+  [-1.5,1.5].forEach(function(x){
+    var mapTex=canvasTex(512,256,function(g,w,h){
+      g.fillStyle="#eef2f7"; g.fillRect(0,0,w,h);
+      g.fillStyle="#e60012"; g.fillRect(30,62,w-60,14);
+      g.fillStyle="#f39800"; g.fillRect(30,168,w-60,14);
+      g.fillStyle="#22303f"; g.font="900 34px 'Noto Sans TC',sans-serif"; g.textAlign="left";
+      g.fillText("紅線 Red Line",30,48);
+      g.fillText("橘線 Orange Line",30,154);
+      for(var mx=44;mx<w-30;mx+=42){
+        g.fillStyle="#fff"; g.beginPath(); g.arc(mx,69,11,0,6.29); g.fill();
+        g.strokeStyle="#22303f"; g.lineWidth=3; g.stroke();
+        g.beginPath(); g.arc(mx,175,11,0,6.29); g.fill(); g.stroke();
+      }
+      g.fillStyle="#5a6672"; g.font="700 26px 'Noto Sans TC',sans-serif";
+      g.fillText("高雄捷運路線圖",30,232);
+    });
+    var mapMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.85),
+      new THREE.MeshBasicMaterial({map:mapTex}));
+    mapMesh.position.set(x,2.55,2.9);
+    mapMesh.rotation.y=x<0?Math.PI/2:-Math.PI/2;
+    cab.add(mapMesh);
+  });
   // 司機座椅靠背（環顧時可見）
   box(std(0x2c3e50,0.85,0),0.72,1.05,0.18,0.55,1.55,3.85,cab);
   box(std(0x34495e,0.85,0),0.66,0.4,0.16,0.55,2.28,3.88,cab);
@@ -2284,8 +2637,8 @@ function init3D(){
   /* ---- 畫質分級 ---- */
   var QUALITY={
     high:{pr:1.75,fogFar:460,sleepers:230,shadow:true,dust:true,passengers:1},
-    medium:{pr:1.25,fogFar:340,sleepers:170,shadow:false,dust:true,passengers:0.75},
-    low:{pr:0.65,fogFar:190,sleepers:85,shadow:false,dust:false,passengers:0.45}
+    medium:{pr:1.25,fogFar:340,sleepers:190,shadow:false,dust:true,passengers:0.75},
+    low:{pr:0.65,fogFar:190,sleepers:130,shadow:false,dust:false,passengers:0.45}
   };
   function applyQuality(tier,note){
     qualityTier=tier;
@@ -2343,13 +2696,22 @@ function init3D(){
       buildPassTrain(line);
       buildOwnTrain(line);
       noseStripeMat.color=new THREE.Color(LINES[line].color);
-      stationSlots.forEach(function(s){ s.key=null; });
+      tunnelWallTex=tunnelWallTexByLine[line];
+      tunnelWallTexR=tunnelWallTexRByLine[line];
+      MAT.tunnelWall.map=tunnelWallTex; MAT.tunnelWall.needsUpdate=true;
+      tunnelWallMatR.map=tunnelWallTexR; tunnelWallMatR.needsUpdate=true;
     }
   };
   window.__sceneReset=function(){
-    stationSlots.forEach(function(s){ s.key=null; if(s.group) s.group.visible=false; });
+    stationSlots.forEach(function(s){ if(s.group) s.group.visible=false; });
     lookYawT=0; lookPitchT=0;
   };
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(function(){
+      signTexCache={}; adTexCache={}; stationCache={};
+      stationSlots.forEach(function(s){ s.key=null; if(s.group) s.group.visible=false; });
+    });
+  }
 
   function envInfo(){
     // 回傳 {type, portalZ}：目前區間場景類型與隧道口位置
@@ -2362,8 +2724,12 @@ function init3D(){
     var boundary=(cur.pos+t.pos)/2;
     return {type:G.pos<boundary?cur.type:t.type,portalZ:-(boundary-G.pos)};
   }
-  var idleStation={code:"R10",name:"美麗島",en:"Formosa Boulevard",type:"u",platform:"i",
-    note:"轉乘橘線",waiting:makeWaiting(),km:9.81,segKmFromPrev:0};
+  var idleStations={
+    red:{code:"R10",name:"美麗島",en:"Formosa Boulevard",type:"u",platform:"i",
+      note:"轉乘橘線",waiting:makeWaiting(),km:9.81,segKmFromPrev:0,pos:0},
+    orange:{code:"O5",name:"美麗島",en:"Formosa Boulevard",type:"u",platform:"s",
+      note:"轉乘紅線",waiting:makeWaiting(),km:3.55,segKmFromPrev:0,pos:0}
+  };
   var screenTimer=0, fpsAcc=0,fpsFrames=0,fpsTimer=0;
   var skyColor=new THREE.Color(0x9fd3ef), tunnelColor=new THREE.Color(0x0a0e13);
   var tmpColor=new THREE.Color();
@@ -2384,6 +2750,9 @@ function init3D(){
     road.position.y=baseY+0.08; road2.position.y=baseY+0.08;
     groundMat.color.set(elevated?0x7d8b74:0x6f7f6a);
     ballastTex.offset.y=(pos/ (380/90))%1;
+    tunnelWallTex.offset.x=(pos/(380/26))%1;
+    tunnelWallTexR.offset.x=-(pos/(380/26))%1;
+    deckTex.offset.y=(pos/(400/56))%1;
     MAT.ballast.color.set(underground?0x9aa2ac:0xffffff);
 
     // 背景與霧（時間/天氣）
@@ -2436,6 +2805,7 @@ function init3D(){
       if(elevated) updateDeck(pos);
       updateBuildings(pos,baseY);
       updateCars(dt,pos,baseY);
+      updateClouds(pos);
       if(!elevated) updateTrees(pos,baseY);
       roadTex.offset.y=(pos/(460/60))%1;
     }
@@ -2448,39 +2818,47 @@ function init3D(){
     hideStationSlots();
     var activeStations=[];
     if(!G){
+      var idleStation=idleStations[curLine];
       var idleGroup=stationSlot(0,idleStation,curLine,0);
       activeStations.push({group:idleGroup,st:idleStation,isCurrent:true});
       drawDest("高雄捷運模擬器");
     }else{
       drawDest("往 "+G.trip[G.trip.length-1].name);
       var cur=G.trip[G.currentIdx], t=target();
-      if(Math.abs(cur.pos-G.pos)<300){
+      if(Math.abs(cur.pos-G.pos)<300&&(cur.type===env.type||Math.abs(cur.pos-G.pos)<85)){
         activeStations.push({group:stationSlot(0,cur,G.line,-(cur.pos-G.pos)),st:cur,isCurrent:true});
       }
-      if(t&&t!==cur&&Math.abs(t.pos-G.pos)<340){
+      if(t&&t!==cur&&Math.abs(t.pos-G.pos)<340&&(t.type===env.type||Math.abs(t.pos-G.pos)<85)){
         activeStations.push({group:stationSlot(1,t,G.line,-(t.pos-G.pos)),st:t,isCurrent:false});
       }
     }
-    // 乘客動畫：待機晃動、開門時走向列車
-    var exchangeProg=0;
-    if(G&&G.doorsOpen&&!G.exchangeDone) exchangeProg=1-Math.max(0,G.exchange)/9;
-    else if(G&&G.doorsOpen&&G.exchangeDone) exchangeProg=1;
-    else if(!G) exchangeProg=0.35+0.2*Math.sin(now/2400);
+    // 乘客動畫：待機晃動、開門時走向車門、完成後退回黃線後
     activeStations.forEach(function(as){
       var ud=as.group.userData;
       var nearTrain=G?Math.abs(as.st.pos-G.pos)<80:true;
+      var doorsHere=nearTrain&&as.isCurrent&&(!G||G.doorsOpen);
+      var doorTarget=doorsHere?1:0;
+      ud.doorAmt+=(doorTarget-ud.doorAmt)*Math.min(1,dt*3.2);
+      ud.doorPanels.forEach(function(dp){
+        var z=dp.baseZ+dp.dir*ud.doorAmt*0.8;
+        dp.panel.position.z=z; dp.bar.position.z=z;
+      });
+      var walkTarget=0;
+      if(doorsHere) walkTarget=(!G||!G.exchangeDone)?1:0.3;
       ud.passengers.forEach(function(p,i){
         var show=i<Math.ceil(ud.passengers.length*q.passengers);
         p.group.visible=show;
         if(!show) return;
         var bob=p.seated?0:Math.abs(Math.sin(now/420+p.phase))*0.03;
+        p.walkAmt+=(walkTarget-p.walkAmt)*Math.min(1,dt*1.6);
         var walk=0;
-        if(nearTrain&&exchangeProg>0&&!p.seated){
-          walk=Math.min(1,exchangeProg*1.5)*1.05;
+        if(!p.seated){
+          var doorX=ud.platEdgeX+ud.side*0.28;
+          walk=p.walkAmt*Math.abs(p.baseX-doorX);
         }
         p.group.position.x=p.baseX-ud.side*walk;
         p.group.position.y=p.platY+bob;
-        var swing=(walk>0.05&&walk<1)?Math.sin(now/130+p.phase)*0.5:Math.sin(now/900+p.phase)*0.06;
+        var swing=(p.walkAmt>0.05&&p.walkAmt<0.95&&walkTarget!==p.walkAmt)?Math.sin(now/130+p.phase)*0.5:Math.sin(now/900+p.phase)*0.06;
         if(!p.seated){
           p.group.userData.legL.rotation.x=swing;
           p.group.userData.legR.rotation.x=-swing;
@@ -2489,6 +2867,16 @@ function init3D(){
         }
       });
     });
+    tunnelCeilMesh.visible=!activeStations.some(function(as){
+      return as.st.name==="美麗島"&&(!G||Math.abs(as.st.pos-G.pos)<85);
+    });
+    var cabinDoorAmt=(G&&G.doorsOpen)?1:0;
+    cabin.userData.doorAmt=((cabin.userData.doorAmt||0)+(cabinDoorAmt-(cabin.userData.doorAmt||0))*Math.min(1,dt*3.2));
+    cabin.userData.doorPanels.forEach(function(dp){
+      dp.group.position.z=dp.baseZ+dp.dir*cabin.userData.doorAmt*0.68;
+    });
+    ownDoorOpenings.forEach(function(o){ o.visible=!!(G&&G.doorsOpen); });
+
     // S 停車標
     if(G&&target()&&Math.abs(remaining())<260){
       stopSign.visible=true;
@@ -2503,18 +2891,20 @@ function init3D(){
     if(G&&(G.doorsOpen||G.emergency)) sigState="red";
     else if(G&&target()&&remaining()<260) sigState="amber";
     var sigSpacing=170, sigStart=Math.floor(pos/sigSpacing);
+    var sigStateUsed=false;
     signals.forEach(function(sig,i){
       var worldZ=(sigStart+i)*sigSpacing+90;
-      sig.group.position.set(2.85,0,-(worldZ-pos));
+      sig.group.position.set(2.95,0,-(worldZ-pos));
       sig.group.visible=worldZ-pos>-30;
-      setSignal(sig,i===0?sigState:"green");
+      if(!sigStateUsed&&worldZ-pos>0){ setSignal(sig,sigState); sigStateUsed=true; }
+      else setSignal(sig,"green");
     });
     var limit=speedLimit();
     if(drawLimitSign._last!==limit){ drawLimitSign._last=limit; drawLimitSign(limit); }
     var limSpacing=230, limStart=Math.floor(pos/limSpacing);
     limitSigns.forEach(function(lg,i){
       var worldZ=(limStart+i)*limSpacing+150;
-      lg.position.set(-2.6,0,-(worldZ-pos));
+      lg.position.set(2.95,0,-(worldZ-pos));
       lg.visible=worldZ-pos>-20;
     });
 
@@ -2526,16 +2916,34 @@ function init3D(){
 
     // 駕駛台連動
     var notch=G?G.notch:0;
-    lever.rotation.x+=((-notch*0.115)-lever.rotation.x)*Math.min(1,dt*10);
+    lever.rotation.x+=((-notch*0.16)-lever.rotation.x)*Math.min(1,dt*10);
     var doorsOpen=G?G.doorsOpen:true;
+    var doorClosed3=G?G.doorClosed:false;
     doorLampMesh.material=doorsOpen?MAT.greenLamp:MAT.lampOff;
-    doorLampMesh2.material=doorsOpen?MAT.lampOff:MAT.redLamp;
-    interlockBar.material=doorsOpen?MAT.amberLamp:MAT.greenLamp;
+    doorLampMesh2.material=doorClosed3?MAT.redLamp:(doorsOpen?MAT.lampOff:MAT.amberLamp);
+    interlockBar.material=doorClosed3?MAT.greenLamp:MAT.amberLamp;
     emgBtn.material=(G&&G.emergency)?MAT.redLamp:emgOffMat;
-    var wiperAngle=0.14+(!reducedMotion&&(envWeather==="rain"?Math.abs(Math.sin(now/620))*0.85:((now%9000)<1400?Math.sin((now%9000)/1400*Math.PI)*0.8:0)));
+    var wiperSweep=(reducedMotion||envWeather!=="rain"||underground)?0:Math.abs(Math.sin(now/620));
+    var wiperAngle=1.32-wiperSweep*1.05;
     wiper.rotation.z=wiperAngle; wiper2.rotation.z=wiperAngle;
     screenTimer-=dt;
-    if(screenTimer<=0){ drawScreens(now); screenTimer=0.16; }
+    if(screenTimer<=0){
+      if(viewMode==="cab") drawScreens(now);
+      if(viewMode==="cabin"&&cabin.userData.pids){
+        var cp=cabin.userData.pids;
+        var cpTxt=pidsState.flip?pidsState.en:pidsState.zh;
+        if(cp.last!==cpTxt){
+          cp.last=cpTxt;
+          var cg2=cp.canvas.getContext("2d");
+          cg2.fillStyle="#050505"; cg2.fillRect(0,0,640,96);
+          cg2.fillStyle="#ffb300"; cg2.font="900 40px 'Noto Sans TC',sans-serif";
+          cg2.textAlign="center"; cg2.textBaseline="middle";
+          cg2.fillText(cpTxt,320,50);
+          cp.tex.needsUpdate=true;
+        }
+      }
+      screenTimer=0.22;
+    }
 
     // 相機：視點切換（駕駛艙/車內/月台）+ 速度感、點頭、傾斜、震動
     lookYaw+=(lookYawT-lookYaw)*Math.min(1,dt*9);
@@ -2557,16 +2965,16 @@ function init3D(){
       camera.rotation.x=-0.045+lookPitch+nod;
       camera.rotation.z=curveRoll+(reducedMotion?0:Math.sin(pos*2.3)*0.0035*speedFrac);
     }else if(viewMode==="cabin"){
-      camera.position.set(swayX*0.7,2.42+bobY*0.8,18.2);
+      camera.position.set(swayX*0.7,2.42+bobY*0.8,24.5);
       camera.rotation.y=lookYaw*0.8+curveYaw;
       camera.rotation.x=-0.03+lookPitch+nod*0.7;
       camera.rotation.z=curveRoll*0.8;
     }else{
       var platSide2=1;
-      var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):idleStation;
+      var monSt2=G?(target()&&Math.abs(remaining())<160?target():G.trip[G.currentIdx]):idleStations[curLine];
       platSide2=doorSideOf(monSt2)==="left"?-1:1;
-      camera.position.set(platSide2*6.8,3.15+bobY*0.3,20);
-      camera.lookAt(0,1.85,-9);
+      camera.position.set(platSide2*3.35,2.85+bobY*0.3,27.5);
+      camera.lookAt(0,1.75,-5);
       camera.rotation.z+=curveRoll*0.3;
     }
     var baseFov=innerWidth<innerHeight?76:64;
@@ -2596,8 +3004,13 @@ function init3D(){
     renderer.render(scene,camera);
   }
 
-  applyQuality(detectTier());
+  if(qualityMode==="auto") applyQuality(detectTier());
+  else applyQuality(qualityMode);
   drawScreens();
+  renderer.domElement.addEventListener("webglcontextlost",function(e){
+    e.preventDefault();
+    showGlFallback("3D 畫面中斷（WebGL context lost），通常是裝置記憶體不足。請重新載入，或在資訊面板改用低畫質。");
+  });
   S3={renderer:renderer,scene:scene,camera:camera,update:update3D};
   return S3;
 }
@@ -2611,6 +3024,44 @@ window.addEventListener("error",function(e){
     showGlFallback("3D 引擎發生錯誤（"+e.message+"）。請重新整理；若持續發生，請改用雲端部署網址開啟。");
   }
 });
+
+/* ============ 全螢幕 / 橫式 / 固定畫面 ============ */
+function toggleFullscreen(){
+  var doc=document;
+  if(doc.fullscreenElement||doc.webkitFullscreenElement){
+    if(doc.exitFullscreen) doc.exitFullscreen();
+    else if(doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+    return;
+  }
+  var el=doc.documentElement;
+  var req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!req){ $("fsHelpModal").classList.add("show"); return; }
+  try{
+    var pr=req.call(el,{navigationUI:"hide"});
+    var after=function(){
+      if(screen.orientation&&screen.orientation.lock){
+        screen.orientation.lock("landscape").catch(function(){});
+      }
+    };
+    if(pr&&pr.then) pr.then(after).catch(function(){ $("fsHelpModal").classList.add("show"); });
+    else setTimeout(after,350);
+  }catch(err){ $("fsHelpModal").classList.add("show"); }
+}
+$("btnFs").onclick=toggleFullscreen;
+$("btnFsSetup").onclick=toggleFullscreen;
+$("btnFsHint").onclick=toggleFullscreen;
+$("btnFsHelpClose").onclick=function(){ $("fsHelpModal").classList.remove("show"); };
+$("btnRotateClose").onclick=function(){ $("rotateHint").style.display="none"; };
+document.addEventListener("fullscreenchange",function(){
+  var on=!!document.fullscreenElement;
+  $("btnFsSetup").textContent=on?"⛶ 退出全螢幕":"⛶ 全螢幕";
+  $("btnFs").setAttribute("aria-label",on?"退出全螢幕":"全螢幕");
+});
+document.addEventListener("touchmove",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#drawer,#setupPanel,.sheet")) return;
+  e.preventDefault();
+},{passive:false});
+document.addEventListener("gesturestart",function(e){ e.preventDefault(); });
 
 /* ============ 主迴圈與初始化 ============ */
 $("qualitySel").addEventListener("change",function(e){
@@ -2642,6 +3093,10 @@ window.__threeReady.then(function(ok){
   }else{
     showGlFallback("無法載入 Three.js（同目錄 assets 與 CDN 都失敗）。請檢查網路後重新整理；離線開啟時請改用雲端部署網址。");
   }
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ silenceEngine(); }
+  else if(AC&&AC.state==="suspended"&&!muted){ AC.resume(); }
 });
 requestAnimationFrame(loop);
 </script>
